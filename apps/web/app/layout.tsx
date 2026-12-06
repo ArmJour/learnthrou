@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import { Atkinson_Hyperlegible_Next, Caveat } from "next/font/google";
 import "./globals.css";
 
@@ -27,10 +28,19 @@ export const viewport: Viewport = {
   themeColor: "#f5f7fc",
 };
 
+// Applies the saved large text choice (FR-28) before the first paint.
+const largeTextScript = `try{if(localStorage.getItem("learnthrou:large-text")==="1")document.documentElement.classList.add("large-text")}catch(e){}`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${atkinson.variable} ${caveat.variable}`}>
-      <body className="min-h-dvh font-sans antialiased">{children}</body>
+    // The large text script may add a class before React hydrates.
+    <html lang="en" className={`${atkinson.variable} ${caveat.variable}`} suppressHydrationWarning>
+      <body className="min-h-dvh font-sans antialiased">
+        <Script id="large-text" strategy="beforeInteractive">
+          {largeTextScript}
+        </Script>
+        {children}
+      </body>
     </html>
   );
 }

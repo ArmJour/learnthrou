@@ -15,17 +15,23 @@ type SessionRow = {
 
 export default async function SessionsPage() {
   const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getClaims();
+  const userId = auth?.claims?.sub ?? "";
 
-  const [{ data: sessions, error }, { data: submissions }] = await Promise.all([
+  const [{ data: sessions, error }, { data: submissions }, { data: profile }] = await Promise.all([
     supabase
       .from("sessions")
       .select("id, position, title, summary, quizzes(id, title, deadline)")
       .order("position")
       .returns<SessionRow[]>(),
-    supabase.from("submissions").select("quiz_id, is_late"),
+    supabase.from("submissions").select("quiz_id, is_late").eq("student_id", userId),
+    supabase.from("profiles").select("is_demo").eq("id", userId).single(),
   ]);
 
-  const submitted = new Map((submissions ?? []).map((s) => [s.quiz_id as string, s.is_late as boolean]));
+  // The shared Demo account always starts fresh, so its old submissions are ignored.
+  const submitted = new Map(
+    (profile?.is_demo ? [] : (submissions ?? [])).map((s) => [s.quiz_id as string, s.is_late as boolean]),
+  );
 
   return (
     <main className="mx-auto max-w-2xl px-4 pt-8 pb-16">

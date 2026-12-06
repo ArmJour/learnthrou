@@ -156,6 +156,8 @@ Decisions confirmed by the developer on 6 December 2026 (terms defined in `GLOSS
 - **Developer-created accounts** (the teacher and the demo account) are listed as invites in the database: they skip the class code and get their role automatically.
 - **Demo account (FR-27):** a "Try as a demo student" button on the login page signs straight in. The demo account is hidden from the teacher's results, cannot rename itself, and each demo submission replaces the previous one, so every visitor gets a normal first attempt.
 - **Forgotten passwords (FR-04):** no self-service reset in the first version. The developer or teacher resets passwords from the Supabase dashboard.
+- **Order of work:** the session page and worksheet quiz come before visual polish.
+- **Polish pass (after the quiz):** on wide screens the login page shows a small live worksheet preview beside the form; the Sessions page greets the student by name, shows an "Up next" block for the soonest unsubmitted quiz, and a progress line per session; each session can have an optional cover picture, with a drawn pattern when there is none.
 
 ## 8. Constraints and Assumptions
 

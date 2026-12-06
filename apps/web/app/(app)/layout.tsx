@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { logOut } from "@/app/(auth)/actions";
+import { LargeTextToggle } from "@/components/large-text";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
@@ -21,10 +22,14 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <Link href="/sessions" className="flex min-h-11 items-center text-xl font-extrabold">
             learnthrou
           </Link>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
             <span className="hidden text-ink-soft sm:inline">
               {profile?.is_demo ? "Demo student" : profile?.display_name}
             </span>
+            {/* The worksheet has its own pinned toggle; avoid showing two. */}
+            <div className="[body:has([data-worksheet])_&]:hidden">
+              <LargeTextToggle />
+            </div>
             <form action={logOut}>
               <button type="submit" className="min-h-11 rounded-full px-3 font-bold text-pen">
                 Log out
