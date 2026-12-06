@@ -1,0 +1,16 @@
+{
+  "name": "learnthrou",
+  "private": true,
+  "packageManager": "pnpm@12.26.0",
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "proto": "pnpm --filter web proto"
+  },
+  "devDependencies": {
+    "turbo": "^2.11.13",
+    "typescript": "^6.0.3"
+  }
+}

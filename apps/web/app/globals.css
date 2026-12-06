@@ -1,0 +1,83 @@
+@import "tailwindcss";
+
+/*
+  learnthrou tokens: "pen and highlighter".
+  Contrast on paper: ink 13.9:1, ink-soft 6.8:1, pen 6.7:1, line 3.4:1 (non-text UI).
+  Rule is decorative only (ruled essay lines), never the sole boundary of a control.
+*/
+@theme {
+  --color-paper: #f5f7fc;
+  --color-ink: #18215a;
+  --color-ink-soft: #4b5482;
+  --color-pen: #2346d8;
+  --color-hl: #ffe45e;
+  --color-hl-pink: #ff8fc7;
+  --color-rule: #c9d3f0;
+  --color-line: #7a84b3;
+}
+
+@theme inline {
+  --font-sans: var(--font-atkinson), ui-sans-serif, system-ui, sans-serif;
+  --font-pen: var(--font-caveat), cursive;
+}
+
+html {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* FR-28: large text. Everything is sized in rem/em, so one switch scales the page. */
+html.large-text {
+  font-size: 125%;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-pen);
+  outline-offset: 2px;
+}
+
+/*
+  The highlighter stroke: an inline background that grows left to right and
+  follows the text across line breaks, like a real highlighter.
+*/
+.hl {
+  background-image: linear-gradient(var(--color-hl), var(--color-hl));
+  background-repeat: no-repeat;
+  background-position: 0 65%;
+  background-size: 0% 80%;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  padding: 0 0.2em;
+  margin: 0 -0.2em;
+  border-radius: 0.25em 0.6em 0.35em 0.5em;
+  transition: background-size 450ms cubic-bezier(0.6, 0.05, 0.3, 1);
+}
+
+.hl[data-on="true"],
+input:checked ~ * .hl,
+input:checked ~ .hl {
+  background-size: 100% 80%;
+}
+
+.hl-pink {
+  background-image: linear-gradient(var(--color-hl-pink), var(--color-hl-pink));
+}
+
+/* Exercise-book lines for essay answers. Lines scroll with the text. */
+.ruled {
+  --row: 2.25em;
+  line-height: var(--row);
+  background-image: linear-gradient(
+    transparent calc(var(--row) - 1px),
+    var(--color-rule) calc(var(--row) - 1px)
+  );
+  background-size: 100% var(--row);
+  background-attachment: local;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hl {
+    transition: none;
+  }
+}
