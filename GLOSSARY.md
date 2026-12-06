@@ -13,8 +13,12 @@ A learner in the class who signs up themselves, studies **Materials** and takes 
 _Avoid_: User, learner, participant
 
 **Demo account**:
-A ready-made **Student** login that event visitors and judges use to try the site.
+A shared, ready-made **Student** login that event visitors and judges use to try the site. It never appears in the **Teacher's** results.
 _Avoid_: Guest, test user
+
+**Class code**:
+The code the **Teacher** gives the class; a **Student** needs it to sign up.
+_Avoid_: Invite code, join code, enrolment key
 
 ## Content
 

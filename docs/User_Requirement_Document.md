@@ -152,6 +152,10 @@ Decisions confirmed by the developer on 6 December 2026 (terms defined in `GLOSS
 - **Pages:** `/sessions`, `/sessions/[id]` (materials, then the quiz), `/sessions/[id]/quiz`; teacher pages under `/teacher`.
 - **Shuffle order** is fixed per student per quiz: the same on every reload, different between students.
 - **Submission time** is recorded by the server, never the phone, because it decides the on-time/late status.
+- **Sign-up** asks for full name, email, password (at least 8 characters) and the **class code**. The database rejects sign-ups without the current class code, so event visitors cannot create student accounts. The teacher can change the code.
+- **Developer-created accounts** (the teacher and the demo account) are listed as invites in the database: they skip the class code and get their role automatically.
+- **Demo account (FR-27):** a "Try as a demo student" button on the login page signs straight in. The demo account is hidden from the teacher's results, cannot rename itself, and each demo submission replaces the previous one, so every visitor gets a normal first attempt.
+- **Forgotten passwords (FR-04):** no self-service reset in the first version. The developer or teacher resets passwords from the Supabase dashboard.
 
 ## 8. Constraints and Assumptions
 
