@@ -146,6 +146,12 @@ Decisions confirmed by the developer on 6 December 2026 (terms defined in `GLOSS
 - **Blank answers:** submitting with blank questions (an empty essay counts as blank) is allowed after a warning that lists them, with links to each.
 - **Deadline on the quiz screen:** always shown. After it passes, a calm note says the quiz can still be submitted and will be marked late.
 - **Quiz layout: worksheet.** Chosen after phone testing from three prototyped layouts (card stack, worksheet, trail). All questions sit on one scrolling page, numbered in an exercise-book margin, with an answered count and progress bar pinned at the top and the submit button at the end. Kept from the prototype: the highlighter stroke on the chosen answer, ruled essay boxes, the large text toggle, the pre-submit check listing blank questions, and the handwritten appreciation note. The prototype code is kept on the `prototype/quiz` branch for reference.
+- **Backend and hosting:** Supabase (login, database, image storage) and Vercel, on free plans (see `docs/adr/0001-supabase-and-vercel.md`). Visit the site in the days before 14 December so the free Supabase project is not paused for inactivity.
+- **Build order:** data model and login first, then the worksheet quiz on real data.
+- **Unsent answers** are saved on the student's device as they type, until they submit. Nothing reaches the teacher before submission.
+- **Pages:** `/sessions`, `/sessions/[id]` (materials, then the quiz), `/sessions/[id]/quiz`; teacher pages under `/teacher`.
+- **Shuffle order** is fixed per student per quiz: the same on every reload, different between students.
+- **Submission time** is recorded by the server, never the phone, because it decides the on-time/late status.
 
 ## 8. Constraints and Assumptions
 
