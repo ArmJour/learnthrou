@@ -30,7 +30,11 @@ export function Question({ q, value, onChange }: Props) {
           onChange={(e) => onChange(e.target.value)}
           rows={7}
           placeholder="Start writing here"
-          className="ruled mt-4 block w-full resize-y rounded-lg border-2 border-line bg-white px-3 text-lg text-ink placeholder:text-ink-soft/70 focus:border-pen focus:outline-none"
+          // The box grows with the answer instead of scrolling inside itself.
+          // Firefox-based browsers misplace ruled lines in a scrolled text box,
+          // and on a phone one scrolling page is easier than a box within it.
+          // 15.75em = 7 rows of 2.25em, plus the 2px borders; browsers without field-sizing keep rows={7}.
+          className="ruled mt-4 block min-h-[calc(15.75em+4px)] w-full resize-none [field-sizing:content] rounded-lg border-2 border-line bg-white px-3 text-lg text-ink placeholder:text-ink-soft/70 focus:border-pen focus:outline-none"
         />
       </div>
     );
