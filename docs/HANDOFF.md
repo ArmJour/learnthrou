@@ -54,10 +54,7 @@ Follow the design rules in `CLAUDE.md`. The direction is "ink and stickers": big
 
 ## Known caveats
 
-- **The teacher's own quiz submissions count as results.** `quiz_results` leaves out only the Demo account, so if the teacher submits a quiz to try it, they appear in Results. Preview quizzes from the student view without submitting, or use the demo button.
 - **Deleted pictures can linger briefly.** Supabase's CDN may keep serving a deleted question picture for a few minutes.
-
-- **Shared demo device:** unsent demo answers are saved in that browser, so on a shared event phone the next visitor may see the previous visitor's unsent answers. Clearing drafts when the demo button is used would fix it.
 - **Image questions:** the seed has none (the prototype's lake picture was dropped until image upload exists).
 - **Phone testing in dev:** `allowedDevOrigins` in `next.config.ts` holds one LAN address; add your own.
 - **Build warning** "Failed to find font override values for Atkinson Hyperlegible Next" is harmless.

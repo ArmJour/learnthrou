@@ -23,12 +23,21 @@ export default async function QuizPage({ params }: { params: Promise<{ id: strin
   // Every visitor on the shared Demo account gets a fresh First attempt.
   const forStudent = profile?.is_demo ? { ...quiz, firstSubmission: null } : quiz;
 
+  // Unsent answers are saved on the phone per person. The shared Demo account also
+  // scopes them to this login, so each press of the demo button starts blank and
+  // the previous visitor's demo answers are cleared.
+  const draftOwner = `learnthrou:draft:${userId}:`;
+  const draftKey = profile?.is_demo
+    ? `${draftOwner}${auth.claims.session_id}:${quiz.id}`
+    : `${draftOwner}${quiz.id}`;
+
   return (
     <Worksheet
       quiz={forStudent}
       sessionHref={`/sessions/${session.id}`}
       sessionLabel={`Session ${session.position}: ${session.title}`}
-      draftKey={`learnthrou:draft:${userId}:${quiz.id}`}
+      draftKey={draftKey}
+      clearOtherDrafts={profile?.is_demo ? draftOwner : undefined}
     />
   );
 }

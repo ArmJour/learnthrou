@@ -11,7 +11,7 @@ type SubmissionRow = {
   quiz_id: string;
   submitted_at: string;
   is_late: boolean;
-  profiles: { display_name: string; is_demo: boolean } | null;
+  profiles: { display_name: string; is_demo: boolean; role: string } | null;
   quizzes: { title: string; sessions: { position: number; title: string } | null } | null;
 };
 
@@ -35,7 +35,7 @@ export default async function SubmissionPage({ params }: { params: Params }) {
   const [{ data: submission }, { data: questions }, { data: answers }, { data: siblings }] = await Promise.all([
     supabase
       .from("submissions")
-      .select("id, quiz_id, submitted_at, is_late, profiles(display_name, is_demo), quizzes(title, sessions(position, title))")
+      .select("id, quiz_id, submitted_at, is_late, profiles(display_name, is_demo, role), quizzes(title, sessions(position, title))")
       .eq("id", submissionId)
       .eq("quiz_id", quizId)
       .maybeSingle<SubmissionRow>(),
@@ -48,8 +48,9 @@ export default async function SubmissionPage({ params }: { params: Params }) {
     supabase.from("submission_answers").select("question_id, option_id, essay_text").eq("submission_id", submissionId),
     supabase.from("quiz_results").select("submission_id, display_name").eq("quiz_id", quizId),
   ]);
-  // The Demo account is left out of results everywhere.
-  if (!submission || !submission.profiles || submission.profiles.is_demo) notFound();
+  // Results are Students only: the Demo account and the teacher's own tries are left out everywhere.
+  const owner = submission?.profiles;
+  if (!submission || !owner || owner.is_demo || owner.role !== "student") notFound();
 
   const questionIds = (questions ?? []).map((q) => q.id);
   const { data: keys } = questionIds.length
@@ -85,7 +86,7 @@ export default async function SubmissionPage({ params }: { params: Params }) {
         {submission.quizzes?.title}
       </p>
       <h1 className="mt-1 text-4xl font-extrabold leading-tight break-words text-balance">
-        {submission.profiles.display_name}
+        {owner.display_name}
       </h1>
 
       <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-lg">

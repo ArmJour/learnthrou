@@ -16,6 +16,8 @@ type Props = {
   sessionLabel: string;
   /** Scopes the saved draft to this person on a shared phone. */
   draftKey: string;
+  /** Demo account only: drafts under this prefix from earlier logins are removed. */
+  clearOtherDrafts?: string;
 };
 
 type Done = { first: boolean; submittedAt: string; isLate: boolean };
@@ -29,7 +31,7 @@ const sentFormat = new Intl.DateTimeFormat("en-GB", {
   minute: "2-digit",
 });
 
-export function Worksheet({ quiz, sessionHref, sessionLabel, draftKey }: Props) {
+export function Worksheet({ quiz, sessionHref, sessionLabel, draftKey, clearOtherDrafts }: Props) {
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [restored, setRestored] = useState(false);
   const [checking, setChecking] = useState(false);
@@ -41,6 +43,13 @@ export function Worksheet({ quiz, sessionHref, sessionLabel, draftKey }: Props) 
   // Unsent answers live on this device until submitted (6 Dec decision).
   useEffect(() => {
     try {
+      if (clearOtherDrafts) {
+        for (const key of Object.keys(localStorage)) {
+          if (key.startsWith(clearOtherDrafts) && !key.startsWith(draftKey.slice(0, draftKey.lastIndexOf(":") + 1))) {
+            localStorage.removeItem(key);
+          }
+        }
+      }
       const saved = JSON.parse(localStorage.getItem(draftKey) ?? "{}") as Record<string, string>;
       const known = new Set(quiz.questions.map((q) => q.id));
       setAnswers(Object.fromEntries(Object.entries(saved).filter(([id, v]) => known.has(id) && typeof v === "string")));
@@ -48,7 +57,7 @@ export function Worksheet({ quiz, sessionHref, sessionLabel, draftKey }: Props) 
       // Nothing saved, or storage is unavailable.
     }
     setRestored(true);
-  }, [draftKey, quiz.questions]);
+  }, [draftKey, clearOtherDrafts, quiz.questions]);
 
   useEffect(() => {
     if (!restored) return;
