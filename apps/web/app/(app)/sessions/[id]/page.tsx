@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { formatDeadline } from "@/lib/format";
+import { NumSticker } from "@/components/stickers";
 
 type SessionRow = {
   id: string;
@@ -54,28 +55,35 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
   const questionCount = quiz?.questions[0]?.count ?? 0;
 
   return (
-    <main className="mx-auto max-w-2xl px-4 pt-6 pb-16">
-      <Link href="/sessions" className="inline-flex min-h-11 items-center font-bold text-pen">
+    <main className="mx-auto max-w-3xl px-5 pt-2 pb-16">
+      <Link href="/sessions" className="inline-flex min-h-11 items-center font-bold text-pen underline-offset-4 hover:underline">
         <span aria-hidden className="mr-1">‹</span>All sessions
       </Link>
 
-      <p className="mt-4 font-bold text-ink-soft">Session {session.position}</p>
-      <h1 className="mt-1 text-4xl font-extrabold leading-tight text-balance">{session.title}</h1>
-      {session.summary && <p className="mt-3 max-w-[65ch] text-lg">{session.summary}</p>}
+      <div className="mt-4 flex items-start gap-5">
+        <NumSticker n={session.position} className="mt-1 size-16 text-[2.4rem] sm:size-20 sm:text-5xl" />
+        <div className="min-w-0">
+          <p className="font-bold text-ink-soft">Session {session.position}</p>
+          <h1 className="text-[clamp(2.25rem,8vw,3.75rem)] leading-[1.05] font-extrabold text-balance">
+            <span className="sweep">{session.title}</span>
+          </h1>
+        </div>
+      </div>
+      {session.summary && <p className="mt-5 max-w-[60ch] text-xl text-ink-soft">{session.summary}</p>}
 
       {/* FR-09: materials come before the quiz. */}
-      <section aria-labelledby="materials-heading" className="mt-10">
-        <h2 id="materials-heading" className="text-2xl font-extrabold">
+      <section aria-labelledby="materials-heading" className="mt-12 border-t-2 border-ink pt-8">
+        <h2 id="materials-heading" className="text-3xl font-extrabold">
           Materials
         </h2>
         {materials.length === 0 ? (
           <p className="mt-3 text-lg text-ink-soft">Your teacher hasn&apos;t added slides for this session yet.</p>
         ) : (
-          <ul className="mt-4 flex flex-col gap-8">
+          <ul className="mt-5 flex flex-col gap-10">
             {materials.map((m) => (
               <li key={m.id}>
-                <h3 className="text-lg font-bold">{m.title}</h3>
-                <div className="mt-2 aspect-video overflow-hidden rounded-xl border-2 border-ink bg-white">
+                <h3 className="text-xl font-bold">{m.title}</h3>
+                <div className="mt-3 aspect-video overflow-hidden rounded-2xl border-2 border-ink bg-white shadow-pop">
                   <iframe
                     src={m.url}
                     title={m.title}
@@ -91,25 +99,33 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
       </section>
 
       {quiz && (
-        <section aria-labelledby="quiz-heading" className="mt-12 border-t-2 border-rule pt-8">
-          <h2 id="quiz-heading" className="text-2xl font-extrabold">
+        <section
+          aria-labelledby="quiz-heading"
+          className="mt-14 rounded-3xl border-2 border-ink bg-ink p-6 text-white shadow-[6px_6px_0_var(--color-hl-pink)] sm:p-8"
+        >
+          <p className="text-[#dfe3f7]">
+            {questionCount} {questionCount === 1 ? "question" : "questions"}, due {formatDeadline(quiz.deadline)}
+          </p>
+          <h2 id="quiz-heading" className="mt-1 text-3xl leading-tight font-extrabold text-balance">
             {quiz.title}
           </h2>
-          <p className="mt-2 text-lg">
-            {questionCount} {questionCount === 1 ? "question" : "questions"}. Due {formatDeadline(quiz.deadline)}.
-          </p>
           {submission ? (
             <>
-              <p className="mt-3 text-lg">
-                <span className="hl font-bold" data-on="true">
-                  You submitted this quiz
+              <p className="mt-4 text-lg">
+                <span
+                  className={`tag mr-2 align-middle text-base text-ink ${submission.is_late ? "bg-hl-pink" : "bg-hl-mint"}`}
+                  aria-hidden
+                >
+                  {submission.is_late ? "Late, but in" : "Done!"}
                 </span>
-                {submission.is_late ? ", after the deadline." : "."}
+                You submitted this quiz{submission.is_late ? ", after the deadline." : "."}
               </p>
-              <p className="mt-1 text-ink-soft">You can take it again to practise. Your teacher only sees your first submission.</p>
+              <p className="mt-2 text-[#dfe3f7]">
+                You can take it again to practise. Your teacher only sees your first submission.
+              </p>
               <Link
                 href={`/sessions/${session.id}/quiz`}
-                className="mt-5 inline-grid min-h-13 w-full place-items-center rounded-full border-2 border-ink px-6 text-lg font-extrabold sm:w-auto"
+                className="pop pop-light mt-6 inline-grid min-h-13 w-full place-items-center rounded-full border-2 border-ink bg-white px-6 text-lg font-extrabold text-ink focus-visible:outline-white sm:w-auto"
               >
                 Practise again
               </Link>
@@ -117,7 +133,7 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
           ) : (
             <Link
               href={`/sessions/${session.id}/quiz`}
-              className="mt-5 inline-grid min-h-13 w-full place-items-center rounded-full bg-pen px-6 text-lg font-extrabold text-white sm:w-auto"
+              className="pop pop-light mt-6 inline-grid min-h-13 w-full place-items-center rounded-full border-2 border-ink bg-hl px-6 text-lg font-extrabold text-ink focus-visible:outline-white sm:w-auto"
             >
               Start the quiz
             </Link>

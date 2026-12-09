@@ -32,7 +32,7 @@ type SessionRow = {
 };
 
 const arrowButton =
-  "grid size-11 place-items-center rounded-full border-2 border-line font-extrabold disabled:opacity-40";
+  "grid size-11 place-items-center rounded-full border-2 border-ink bg-white font-extrabold shadow-pop-sm aria-disabled:opacity-40 aria-disabled:shadow-none disabled:opacity-40";
 
 export default async function EditSessionPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -98,7 +98,7 @@ export default async function EditSessionPage({ params }: { params: Promise<{ id
         ) : (
           <ol className="mt-4 flex flex-col gap-3">
             {materials.map((m, i) => (
-              <li key={m.id} className="flex flex-wrap items-center gap-3 rounded-xl border-2 border-line bg-white p-3">
+              <li key={m.id} className="flex flex-wrap items-center gap-3 rounded-2xl border-2 border-ink bg-white p-3">
                 <div className="min-w-0 flex-1 basis-48">
                   <p className="text-lg font-bold break-words">{m.title}</p>
                   <a
@@ -141,7 +141,7 @@ export default async function EditSessionPage({ params }: { params: Promise<{ id
             ))}
           </ol>
         )}
-        <div className="mt-6 rounded-xl border-2 border-dashed border-line p-4">
+        <div className="mt-6 rounded-2xl border-2 border-dashed border-ink p-4">
           <h3 className="text-xl font-extrabold">Add slides</h3>
           <div className="mt-4">
             <MaterialForm sessionId={session.id} />
@@ -163,7 +163,7 @@ export default async function EditSessionPage({ params }: { params: Promise<{ id
         ) : (
           <>
             {answered && (
-              <p className="mt-2 rounded-lg border-2 border-ink border-l-8 border-l-hl bg-white px-4 py-3 text-lg">
+              <p className="mt-2 rounded-2xl border-2 border-ink bg-butter px-4 py-3 text-lg">
                 {submissionCount} {submissionCount === 1 ? "student has" : "students have"} already submitted. You can
                 still fix wording and the correct answer (scores update), but questions can&apos;t be removed.
               </p>
@@ -186,7 +186,7 @@ export default async function EditSessionPage({ params }: { params: Promise<{ id
                   const key = correct.get(q.id);
                   const keyText = q.options.find((o) => o.id === key)?.text;
                   return (
-                    <li key={q.id} className="rounded-xl border-2 border-line bg-white p-4">
+                    <li key={q.id} className="rounded-2xl border-2 border-ink bg-white p-4">
                       <p className="font-bold text-ink-soft">
                         {i + 1}. {q.kind === "mc" ? `Multiple choice, ${q.options.length} options` : "Essay"}
                         {q.image_path && ", with picture"}

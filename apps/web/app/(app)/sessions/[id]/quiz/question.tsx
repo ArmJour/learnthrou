@@ -14,7 +14,7 @@ export function Question({ q, value, onChange }: Props) {
     const hintId = `${q.id}-hint`;
     return (
       <div>
-        <label htmlFor={`${q.id}-answer`} id={promptId} className="block text-xl font-extrabold leading-snug text-balance">
+        <label htmlFor={`${q.id}-answer`} id={promptId} className="block font-marker text-2xl font-extrabold leading-snug text-balance">
           {q.prompt}
         </label>
         {q.passage && <Passage text={q.passage} />}
@@ -34,7 +34,7 @@ export function Question({ q, value, onChange }: Props) {
           // Firefox-based browsers misplace ruled lines in a scrolled text box,
           // and on a phone one scrolling page is easier than a box within it.
           // 15.75em = 7 rows of 2.25em, plus the 2px borders; browsers without field-sizing keep rows={7}.
-          className="ruled mt-4 block min-h-[calc(15.75em+4px)] w-full resize-none [field-sizing:content] rounded-lg border-2 border-line bg-white px-3 text-lg text-ink placeholder:text-ink-soft/70 focus:border-pen focus:outline-none"
+          className="ruled mt-4 block min-h-[calc(15.75em+4px)] w-full resize-none [field-sizing:content] rounded-2xl border-2 border-ink bg-white px-4 text-lg text-ink placeholder:text-ink-soft/70 focus:border-pen focus:shadow-[4px_4px_0_var(--color-pen)] focus:outline-none"
         />
       </div>
     );
@@ -42,24 +42,24 @@ export function Question({ q, value, onChange }: Props) {
 
   return (
     <fieldset>
-      <legend id={promptId} className="block text-xl font-extrabold leading-snug text-balance">
+      <legend id={promptId} className="block font-marker text-2xl font-extrabold leading-snug text-balance">
         {q.prompt}
       </legend>
       {q.passage && <Passage text={q.passage} />}
       {q.image && (
-        <figure className="mt-4 overflow-hidden rounded-xl border-2 border-ink bg-white">
+        <figure className="mt-4 overflow-hidden rounded-2xl border-2 border-ink bg-white shadow-pop-sm">
           {/* Signed storage URLs change hourly, so next/image caching does not help here. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={q.image.url} alt={q.image.alt} className="block h-auto w-full" loading="lazy" />
         </figure>
       )}
-      <div className="mt-5 flex flex-col gap-2.5">
-        {q.options.map((o) => {
+      <div className="mt-5 flex flex-col gap-3">
+        {q.options.map((o, i) => {
           const checked = value === o.id;
           return (
             <label
               key={o.id}
-              className="group flex min-h-12 cursor-pointer items-start gap-3 rounded-xl border-2 border-line bg-white px-4 py-3 text-lg has-[:checked]:border-ink has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-pen"
+              className="group flex min-h-13 cursor-pointer items-center gap-3 rounded-2xl border-2 border-ink bg-white px-4 py-3 text-lg transition-[translate,box-shadow,background-color] duration-150 hover:bg-[#fafbff] has-[:checked]:-translate-x-px has-[:checked]:-translate-y-px has-[:checked]:bg-butter has-[:checked]:shadow-pop-sm has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-pen motion-reduce:transition-none"
             >
               <input
                 type="radio"
@@ -69,17 +69,14 @@ export function Question({ q, value, onChange }: Props) {
                 onChange={() => onChange(o.id)}
                 className="sr-only"
               />
+              {/* A letter box that fills with ink when chosen. */}
               <span
                 aria-hidden
-                className="mt-[0.2em] grid size-[1.1em] shrink-0 place-items-center rounded-full border-2 border-line group-has-[:checked]:border-ink group-has-[:checked]:bg-ink"
+                className="grid size-[1.7em] shrink-0 place-items-center rounded-[0.5em] border-2 border-ink bg-white font-marker text-base font-extrabold group-has-[:checked]:bg-ink group-has-[:checked]:text-butter"
               >
-                <span className="size-[0.4em] rounded-full bg-white opacity-0 group-has-[:checked]:opacity-100" />
+                {String.fromCharCode(65 + i)}
               </span>
-              <span className="leading-snug">
-                <span className="hl" data-on={checked}>
-                  {o.text}
-                </span>
-              </span>
+              <span className="leading-snug">{o.text}</span>
             </label>
           );
         })}
@@ -90,6 +87,8 @@ export function Question({ q, value, onChange }: Props) {
 
 function Passage({ text }: { text: string }) {
   return (
-    <blockquote className="mt-4 max-w-[65ch] border-l-4 border-hl pl-4 text-lg leading-relaxed whitespace-pre-line">{text}</blockquote>
+    <blockquote className="mt-4 max-w-[65ch] rounded-2xl border-2 border-ink bg-sky px-5 py-4 text-lg leading-relaxed whitespace-pre-line">
+      {text}
+    </blockquote>
   );
 }

@@ -40,10 +40,12 @@ export function Appreciation({ first, submittedAt, isLate, sessionHref, onRetake
         transition={{ type: "spring", stiffness: 260, damping: 18 }}
         className="self-center text-center"
       >
-        <h1 ref={headingRef} tabIndex={-1} className="font-pen text-7xl font-bold leading-none outline-none">
-          <span className="hl hl-pink" data-on="true">
-            {phrase}
-          </span>
+        <h1
+          ref={headingRef}
+          tabIndex={-1}
+          className="rounded-[1.75rem] border-3 border-ink bg-butter px-7 py-5 text-6xl leading-none font-extrabold shadow-[6px_6px_0_var(--color-hl-pink)] outline-none focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-pen"
+        >
+          {phrase}
         </h1>
       </motion.div>
 
@@ -71,11 +73,11 @@ export function Appreciation({ first, submittedAt, isLate, sessionHref, onRetake
       <div className="mt-10 flex flex-col gap-2">
         <Link
           href={sessionHref}
-          className="grid min-h-13 place-items-center rounded-full bg-pen px-6 text-lg font-extrabold text-white"
+          className="pop grid min-h-13 place-items-center rounded-full border-2 border-ink bg-pen px-6 text-lg font-extrabold text-white"
         >
           Back to the session
         </Link>
-        <button type="button" onClick={onRetake} className="min-h-12 rounded-full px-6 font-bold text-pen">
+        <button type="button" onClick={onRetake} className="mt-1 min-h-12 rounded-full px-6 font-bold text-pen underline-offset-4 hover:underline">
           Practise again
         </button>
       </div>

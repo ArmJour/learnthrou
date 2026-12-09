@@ -41,14 +41,18 @@ export function useLargeText() {
   return [on, toggle] as const;
 }
 
-export function LargeTextToggle() {
+export function LargeTextToggle({ onInk = false }: { onInk?: boolean }) {
   const [on, toggle] = useLargeText();
   return (
     <button
       type="button"
       aria-pressed={on}
       onClick={toggle}
-      className="flex min-h-11 items-center gap-1 rounded-full border-2 border-line px-3 font-bold aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-white"
+      className={`flex min-h-11 items-center gap-1 rounded-full border-2 px-3 font-bold ${
+        onInk
+          ? "border-white text-white focus-visible:outline-white aria-pressed:bg-hl aria-pressed:text-ink"
+          : "border-ink bg-white shadow-pop-sm aria-pressed:bg-ink aria-pressed:text-white"
+      }`}
     >
       <span aria-hidden className="text-[0.85em]">A</span>
       <span aria-hidden className="text-[1.15em] leading-none">A</span>

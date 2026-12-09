@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useId, useState } from "react";
-import { Field, FormError, TextAreaField, smallButton, smallPrimaryButton } from "@/components/form";
+import { Field, FormError, TextAreaField, smallButton, smallPrimaryButton, inputClass } from "@/components/form";
 import { saveQuestion } from "../actions";
 import { useTeacherForm } from "./forms";
 
@@ -97,7 +97,7 @@ export function QuestionForm({
               return (
                 <li
                   key={o.key}
-                  className="flex flex-col gap-2 rounded-xl border-2 border-line bg-white p-3 has-[:checked]:border-ink"
+                  className="flex flex-col gap-2 rounded-2xl border-2 border-ink bg-white p-3 has-[:checked]:border-ink"
                 >
                   <input type="hidden" name="option_id" value={o.id ?? ""} />
                   <label htmlFor={textId} className="font-bold">
@@ -110,7 +110,7 @@ export function QuestionForm({
                     onChange={(e) =>
                       setOptions((list) => list.map((x, j) => (j === i ? { ...x, text: e.target.value } : x)))
                     }
-                    className="min-h-12 rounded-lg border-2 border-line bg-white px-3 text-lg text-ink focus:border-pen focus:outline-none"
+                    className={inputClass}
                   />
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <label className="flex min-h-11 cursor-pointer items-center gap-2 font-bold">

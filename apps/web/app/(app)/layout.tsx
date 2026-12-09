@@ -17,14 +17,14 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   return (
     <>
-      <header className="border-b-2 border-rule">
-        <div className="mx-auto flex max-w-2xl flex-wrap items-center justify-between gap-x-4 px-4 py-2">
-          <Link href="/sessions" className="flex min-h-11 items-center text-xl font-extrabold">
-            learnthrou
+      <header>
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-4 px-5 py-3">
+          <Link href="/sessions" className="flex min-h-11 items-center font-marker text-2xl font-extrabold">
+            learn<span className="ml-0.5 rounded-[0.3em_0.5em_0.3em_0.6em] bg-hl px-1">throu</span>
           </Link>
           <div className="flex items-center gap-2">
             {profile?.role === "teacher" && (
-              <Link href="/teacher" className="flex min-h-11 items-center rounded-full px-2 font-bold text-pen">
+              <Link href="/teacher" className="flex min-h-11 items-center rounded-full px-2 font-bold text-pen underline-offset-4 hover:underline">
                 Teacher
               </Link>
             )}
@@ -36,7 +36,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
               <LargeTextToggle />
             </div>
             <form action={logOut}>
-              <button type="submit" className="min-h-11 rounded-full px-3 font-bold text-pen">
+              <button type="submit" className="min-h-11 rounded-full px-3 font-bold text-pen underline-offset-4 hover:underline">
                 Log out
               </button>
             </form>

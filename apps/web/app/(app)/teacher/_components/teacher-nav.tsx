@@ -12,8 +12,8 @@ const LINKS = [
 export function TeacherNav() {
   const path = usePathname();
   return (
-    <nav aria-label="Teacher" className="border-b-2 border-rule">
-      <ul className="mx-auto flex max-w-2xl flex-wrap gap-x-2 px-2">
+    <nav aria-label="Teacher" className="mx-auto max-w-2xl px-4">
+      <ul className="flex flex-wrap gap-2 border-b-2 border-ink pb-4">
         {LINKS.map((l) => {
           const current = l.match(path);
           return (
@@ -21,11 +21,9 @@ export function TeacherNav() {
               <Link
                 href={l.href}
                 aria-current={current ? "page" : undefined}
-                className="flex min-h-12 items-center px-2 font-bold text-ink-soft aria-[current=page]:text-ink"
+                className="flex min-h-11 items-center rounded-full border-2 border-ink bg-white px-4 font-bold shadow-pop-sm aria-[current=page]:bg-hl"
               >
-                <span className="hl" data-on={current}>
-                  {l.label}
-                </span>
+                {l.label}
               </Link>
             </li>
           );

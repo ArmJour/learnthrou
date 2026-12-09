@@ -60,3 +60,11 @@ export function fromJakartaInput(value: string): string | null {
   const date = new Date(`${value}:00+07:00`);
   return Number.isNaN(date.getTime()) ? null : date.toISOString();
 }
+
+const dayFormat = new Intl.DateTimeFormat("en-GB", { timeZone: TZ, weekday: "short", day: "numeric", month: "short" });
+
+/** "Sat 12 Dec", for status stickers. */
+export function formatDay(iso: string) {
+  const p = Object.fromEntries(dayFormat.formatToParts(new Date(iso)).map((x) => [x.type, x.value]));
+  return `${p.weekday} ${p.day} ${p.month}`;
+}

@@ -1,8 +1,13 @@
 @import "tailwindcss";
 
 /*
-  learnthrou tokens: "pen and highlighter".
+  learnthrou tokens: "ink and stickers" (9 Dec 2026), grown from "pen and highlighter".
+  Big structure in ink (oversized titles, an ink band for what's next, ruled lists)
+  dressed in stickers (marker headings, pastel colour per session, 2px ink outlines,
+  hard offset shadows, die-cut status stickers).
+
   Contrast on paper: ink 13.9:1, ink-soft 6.8:1, pen 6.7:1, line 3.4:1 (non-text UI).
+  Every pastel and sticker colour carries ink text at 9:1 or more.
   Rule is decorative only (ruled essay lines), never the sole boundary of a control.
 */
 @theme {
@@ -12,13 +17,42 @@
   --color-pen: #2346d8;
   --color-hl: #ffe45e;
   --color-hl-pink: #ff8fc7;
+  --color-hl-mint: #7fe3b4;
   --color-rule: #c9d3f0;
   --color-line: #7a84b3;
+
+  /* Pastel session colours, cycled by session position. */
+  --color-butter: #fff0a3;
+  --color-mint: #c8f3dd;
+  --color-lilac: #e2dbff;
+  --color-sky: #d6e7ff;
+  --color-blush: #ffd6ea;
+
+  /* The hard sticker shadow. */
+  --shadow-pop: 4px 4px 0 var(--color-ink);
+  --shadow-pop-sm: 3px 3px 0 var(--color-ink);
+  --shadow-pop-lg: 6px 6px 0 var(--color-ink);
 }
 
 @theme inline {
   --font-sans: var(--font-atkinson), ui-sans-serif, system-ui, sans-serif;
   --font-pen: var(--font-caveat), cursive;
+  --font-marker: var(--font-shantell), var(--font-atkinson), cursive;
+}
+
+@layer base {
+  /* In the base layer so a utility (white on the ink band) can recolour it. */
+  :focus-visible {
+    outline: 3px solid var(--color-pen);
+    outline-offset: 2px;
+  }
+
+  /* Page and section headings are written in marker. */
+  h1,
+  h2 {
+    font-family: var(--font-marker);
+    letter-spacing: -0.01em;
+  }
 }
 
 html {
@@ -32,10 +66,6 @@ html.large-text {
   font-size: 125%;
 }
 
-:focus-visible {
-  outline: 3px solid var(--color-pen);
-  outline-offset: 2px;
-}
 
 /*
   The highlighter stroke: an inline background that grows left to right and
@@ -64,6 +94,100 @@ input:checked ~ .hl {
   background-image: linear-gradient(var(--color-hl-pink), var(--color-hl-pink));
 }
 
+/* Sticker pieces live in the components layer so Tailwind utilities can adjust them. */
+@layer components {
+/*
+  The big page title's highlighter, swept across once when the page opens.
+  The one piece of motion nobody asked for: keep it to page titles.
+*/
+.sweep {
+  background: linear-gradient(var(--color-hl), var(--color-hl)) no-repeat 0 90% / 100% 0.38em;
+  padding: 0 0.08em;
+  margin: 0 -0.08em;
+  border-radius: 0.1em 0.3em 0.15em 0.25em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  animation: sweep 700ms 250ms cubic-bezier(0.6, 0.05, 0.3, 1) both;
+}
+
+@keyframes sweep {
+  from {
+    background-size: 0 0.38em;
+  }
+}
+
+/*
+  A number sticker: a tilted pastel square with an ink outline and hard shadow.
+  Set --c for the colour and --tilt for the angle.
+*/
+.num-sticker {
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: var(--c, var(--color-butter));
+  border: 2px solid var(--color-ink);
+  border-radius: 0.28em;
+  box-shadow: var(--shadow-pop);
+  font-family: var(--font-marker);
+  font-weight: 800;
+  line-height: 1;
+  rotate: var(--tilt, -3deg);
+  transition:
+    rotate 150ms,
+    translate 150ms;
+}
+
+a:hover .num-sticker,
+a:focus-visible .num-sticker {
+  rotate: 0deg;
+  translate: -2px -2px;
+}
+
+/* A die-cut status sticker: "Done!", "Late, but in", "Due Sat 12 Dec". */
+.tag {
+  display: inline-block;
+  padding: 0.2em 0.7em;
+  border: 2px solid var(--color-ink);
+  border-radius: 0.6em;
+  background: white;
+  font-family: var(--font-marker);
+  font-weight: 800;
+  line-height: 1.25;
+  white-space: nowrap;
+  rotate: -3deg;
+}
+
+/* Buttons and tiles that press in like a sticker. */
+.pop {
+  --pop-color: var(--color-ink);
+  box-shadow: 4px 4px 0 var(--pop-color);
+  transition:
+    translate 120ms,
+    box-shadow 120ms;
+}
+
+.pop:hover {
+  translate: -2px -2px;
+  box-shadow: 6px 6px 0 var(--pop-color);
+}
+
+.pop:active {
+  translate: 2px 2px;
+  box-shadow: 1px 1px 0 var(--pop-color);
+}
+
+/* On the ink band the shadow is white so it still shows. */
+.pop-light {
+  --pop-color: #fff;
+}
+
+.pop[aria-disabled="true"],
+.pop:disabled {
+  translate: none;
+  box-shadow: 2px 2px 0 var(--pop-color);
+}
+}
+
 /*
   Exercise-book lines for essay answers. Lines scroll with the text.
   Each line is drawn just under the text baseline, so writing sits on it like
@@ -86,7 +210,18 @@ input:checked ~ .hl {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hl {
+  .hl,
+  .num-sticker,
+  .pop {
     transition: none;
+  }
+  .sweep {
+    animation: none;
+  }
+  .pop:hover,
+  .pop:active,
+  a:hover .num-sticker,
+  a:focus-visible .num-sticker {
+    translate: none;
   }
 }

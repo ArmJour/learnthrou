@@ -7,7 +7,9 @@ export const metadata: Metadata = { title: "Create an account | learnthrou" };
 export default function SignupPage() {
   return (
     <>
-      <h1 className="mt-10 text-4xl font-extrabold">Create your account</h1>
+      <h1 className="mt-10 text-5xl leading-tight font-extrabold text-balance">
+        <span className="sweep">Create your account</span>
+      </h1>
       <SignupForm />
       <p className="mt-6 text-lg">
         Already have an account?{" "}

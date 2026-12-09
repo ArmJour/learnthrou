@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
-import { Atkinson_Hyperlegible_Next, Caveat } from "next/font/google";
+import { Atkinson_Hyperlegible_Next, Caveat, Shantell_Sans } from "next/font/google";
 import "./globals.css";
 
 const atkinson = Atkinson_Hyperlegible_Next({
@@ -14,6 +14,14 @@ const caveat = Caveat({
   subsets: ["latin"],
   weight: ["600", "700"],
   variable: "--font-caveat",
+  display: "swap",
+});
+
+// Headings and stickers: a marker hand designed to stay readable.
+const shantell = Shantell_Sans({
+  subsets: ["latin"],
+  weight: ["700", "800"],
+  variable: "--font-shantell",
   display: "swap",
 });
 
@@ -34,7 +42,7 @@ const largeTextScript = `try{if(localStorage.getItem("learnthrou:large-text")===
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     // The large text script may add a class before React hydrates.
-    <html lang="en" className={`${atkinson.variable} ${caveat.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${atkinson.variable} ${caveat.variable} ${shantell.variable}`} suppressHydrationWarning>
       <body className="min-h-dvh font-sans antialiased">
         <Script id="large-text" strategy="beforeInteractive">
           {largeTextScript}

@@ -132,7 +132,7 @@ export default async function SubmissionPage({ params }: { params: Params }) {
                     <summary className="inline-flex min-h-11 cursor-pointer items-center font-bold text-pen">
                       Show the passage
                     </summary>
-                    <blockquote className="mt-2 max-w-[65ch] border-l-4 border-hl pl-4 text-lg leading-relaxed whitespace-pre-line">
+                    <blockquote className="mt-3 max-w-[65ch] rounded-2xl border-2 border-ink bg-sky px-5 py-4 text-lg leading-relaxed whitespace-pre-line">
                       {q.passage}
                     </blockquote>
                   </details>
@@ -142,7 +142,7 @@ export default async function SubmissionPage({ params }: { params: Params }) {
                 {q.kind === "mc" ? (
                   <McAnswer options={q.options} chosen={a?.option_id ?? null} correct={correct.get(q.id) ?? null} />
                 ) : a?.essay_text ? (
-                  <div className="ruled mt-4 rounded-lg border-2 border-line bg-white px-3 text-lg break-words whitespace-pre-wrap">
+                  <div className="ruled mt-4 rounded-2xl border-2 border-ink bg-white px-4 text-lg break-words whitespace-pre-wrap">
                     {a.essay_text}
                   </div>
                 ) : (
@@ -206,7 +206,7 @@ function McAnswer({
           return (
             <li
               key={o.id}
-              className={`rounded-xl border-2 px-4 py-3 text-lg ${isChosen || isCorrect ? "border-ink bg-white" : "border-rule"}`}
+              className={`rounded-2xl border-2 px-4 py-3 text-lg ${isChosen || isCorrect ? "border-ink bg-white" : "border-line"}`}
             >
               <span className="leading-snug">
                 <span className={isCorrect ? "hl" : "hl hl-pink"} data-on={isChosen}>

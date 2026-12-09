@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { LargeTextToggle } from "@/components/large-text";
 import type { QuizForStudent } from "@/lib/quiz";
 import { formatDeadline } from "@/lib/format";
+import { stickerStyle } from "@/lib/stickers";
 import { submitQuiz, type Answers } from "./actions";
 import { Appreciation } from "./appreciation";
 import { Question } from "./question";
@@ -109,12 +110,12 @@ export function Worksheet({ quiz, sessionHref, sessionLabel, draftKey }: Props) 
 
   return (
     <div data-worksheet>
-      <div className="sticky top-0 z-10 border-b-2 border-rule bg-paper/95 backdrop-blur">
-        <div className="mx-auto flex max-w-2xl items-center justify-between gap-3 px-4 py-2">
+      <div className="sticky top-0 z-10 bg-ink text-white">
+        <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-5 py-2">
           <p className="font-bold" aria-live="polite">
             {answeredCount} of {total} answered
           </p>
-          <LargeTextToggle />
+          <LargeTextToggle onInk />
         </div>
         <div
           role="progressbar"
@@ -122,35 +123,37 @@ export function Worksheet({ quiz, sessionHref, sessionLabel, draftKey }: Props) 
           aria-valuemin={0}
           aria-valuemax={total}
           aria-valuenow={answeredCount}
-          className="h-1.5 bg-rule"
+          className="h-2 bg-white/25"
         >
           <div
-            className="h-full bg-pen transition-[width] duration-300 motion-reduce:transition-none"
+            className="h-full rounded-r-full bg-hl transition-[width] duration-300 motion-reduce:transition-none"
             style={{ width: `${total ? (answeredCount / total) * 100 : 0}%` }}
           />
         </div>
       </div>
 
-      <main className="mx-auto max-w-2xl px-4 pt-6 pb-16">
-        <Link href={sessionHref} className="inline-flex min-h-11 items-center font-bold text-pen">
+      <main className="mx-auto max-w-3xl px-5 pt-4 pb-16">
+        <Link href={sessionHref} className="inline-flex min-h-11 items-center font-bold text-pen underline-offset-4 hover:underline">
           <span aria-hidden className="mr-1">‹</span>
           {sessionLabel}
         </Link>
-        <h1 className="mt-2 text-4xl font-extrabold leading-tight text-balance">{quiz.title}</h1>
+        <h1 className="mt-2 text-[clamp(2.4rem,9vw,4rem)] leading-[1.05] font-extrabold text-balance">
+          <span className="sweep">{quiz.title}</span>
+        </h1>
 
         {firstSubmission ? (
-          <p className="mt-4 rounded-lg border-2 border-line bg-white px-4 py-3 text-lg">
+          <p className="mt-5 rounded-2xl border-2 border-ink bg-sky px-4 py-3 text-lg shadow-pop-sm">
             You already submitted this quiz on {sentFormat.format(new Date(firstSubmission.submittedAt))}. This round
             is practice: your teacher only sees your first submission.
           </p>
         ) : (
           <>
-            <p className="mt-3 text-lg">
+            <p className="mt-4 max-w-[60ch] text-lg">
               {total} questions. Answer them in any order, then submit at the bottom. Your answers save on this phone
               as you go.
             </p>
             {quiz.isPastDeadline ? (
-              <p className="mt-3 rounded-lg border-2 border-line bg-white px-4 py-3 text-lg">
+              <p className="mt-4 rounded-2xl border-2 border-ink bg-blush px-4 py-3 text-lg shadow-pop-sm">
                 The deadline has passed. You can still submit, and it will be marked late.
               </p>
             ) : (
@@ -159,24 +162,26 @@ export function Worksheet({ quiz, sessionHref, sessionLabel, draftKey }: Props) 
           </>
         )}
 
-        <ol className="mt-10">
+        <ol className="mt-12">
           {quiz.questions.map((q, i) => (
             <li
               key={q.id}
               id={`question-${i + 1}`}
               tabIndex={-1}
-              className="grid scroll-mt-20 grid-cols-[2.5rem_1fr] gap-x-3 border-t-2 border-rule py-8 outline-none first:border-t-0 first:pt-0"
+              className="grid scroll-mt-20 gap-4 border-b-2 border-ink py-9 outline-none first:pt-0 sm:grid-cols-[4.75rem_1fr] sm:gap-7"
             >
-              {/* Exercise-book margin: the question number, highlighted once answered. */}
-              <div className="border-r-2 border-hl-pink pr-2 text-right">
+              {/* The question number sticker fills with colour once answered. */}
+              <div>
                 <span
-                  className={`inline-grid size-8 place-items-center rounded-full text-lg font-extrabold ${
-                    isAnswered(q.id) ? "bg-hl" : ""
-                  }`}
+                  aria-hidden
+                  className="num-sticker size-14 text-[2.1rem] sm:size-[4.75rem] sm:text-[2.9rem]"
+                  style={isAnswered(q.id) ? stickerStyle(i + 1) : { ...stickerStyle(i + 1), "--c": "white" } as React.CSSProperties}
                 >
                   {i + 1}
                 </span>
-                <span className="sr-only">{isAnswered(q.id) ? "Answered" : "Not answered yet"}</span>
+                <span className="sr-only">
+                  Question {i + 1}, {isAnswered(q.id) ? "answered" : "not answered yet"}
+                </span>
               </div>
               <div className="min-w-0">
                 <Question
@@ -189,7 +194,7 @@ export function Worksheet({ quiz, sessionHref, sessionLabel, draftKey }: Props) 
           ))}
         </ol>
 
-        <div className="mt-4 border-t-2 border-ink pt-8">
+        <div className="pt-9">
           <p className="text-lg font-bold">
             {blanks.length === 0 ? "All questions answered." : `${blanks.length} still blank. You can submit anyway.`}
           </p>
@@ -199,7 +204,7 @@ export function Worksheet({ quiz, sessionHref, sessionLabel, draftKey }: Props) 
               setError(null);
               setChecking(true);
             }}
-            className="mt-4 min-h-13 w-full rounded-full bg-pen px-6 text-lg font-extrabold text-white sm:w-auto"
+            className="pop mt-4 min-h-13 w-full rounded-full border-2 border-ink bg-pen px-7 text-lg font-extrabold text-white sm:w-auto"
           >
             Submit answers
           </button>
@@ -254,10 +259,10 @@ function SubmitCheck({
       onClose={() => open && !pending && onCancel()}
       onCancel={(e) => pending && e.preventDefault()}
       aria-labelledby="submit-check-title"
-      className="m-0 mt-auto max-h-[90dvh] w-full max-w-none rounded-t-3xl bg-paper p-0 text-ink backdrop:bg-ink/50 sm:m-auto sm:max-w-md sm:rounded-3xl"
+      className="m-0 mt-auto max-h-[90dvh] w-full max-w-none rounded-t-3xl border-2 border-b-0 border-ink bg-paper p-0 text-ink backdrop:bg-ink/60 sm:m-auto sm:max-w-md sm:rounded-3xl sm:border-b-2 sm:shadow-pop-lg"
     >
       <div className="px-5 pt-6 pb-[calc(env(safe-area-inset-bottom)+1.25rem)]">
-        <h2 id="submit-check-title" className="text-2xl font-extrabold">
+        <h2 id="submit-check-title" className="text-3xl leading-tight font-extrabold">
           {blanks.length === 0
             ? "Submit your answers?"
             : `${blanks.length} ${blanks.length === 1 ? "question is" : "questions are"} still blank`}
@@ -278,7 +283,7 @@ function SubmitCheck({
                 <button
                   type="button"
                   onClick={() => onGoTo(b.index)}
-                  className="flex min-h-12 w-full items-center gap-3 rounded-xl border-2 border-line bg-white px-4 text-left"
+                  className="flex min-h-12 w-full items-center gap-3 rounded-xl border-2 border-ink bg-white px-4 text-left hover:bg-butter"
                 >
                   <span className="shrink-0 whitespace-nowrap font-bold">Question {b.index + 1}</span>
                   <span className="truncate text-ink-soft">{b.prompt}</span>
@@ -289,7 +294,7 @@ function SubmitCheck({
         )}
 
         {error && (
-          <p role="alert" className="mt-4 rounded-lg border-2 border-ink border-l-8 border-l-hl-pink bg-white px-4 py-3">
+          <p role="alert" className="mt-4 rounded-2xl border-2 border-ink bg-blush px-4 py-3">
             {error}
           </p>
         )}
@@ -299,7 +304,7 @@ function SubmitCheck({
             type="button"
             onClick={onSubmit}
             disabled={pending}
-            className="min-h-13 rounded-full bg-pen px-6 text-lg font-extrabold text-white disabled:opacity-60"
+            className="pop min-h-13 rounded-full border-2 border-ink bg-pen px-6 text-lg font-extrabold text-white disabled:opacity-60"
           >
             {pending ? "Sending…" : blanks.length === 0 ? "Submit" : "Submit anyway"}
           </button>
@@ -307,7 +312,7 @@ function SubmitCheck({
             type="button"
             onClick={onCancel}
             disabled={pending}
-            className="min-h-12 rounded-full px-6 font-bold text-pen disabled:opacity-60"
+            className="mt-1 min-h-12 rounded-full px-6 font-bold text-pen underline-offset-4 hover:underline disabled:opacity-60"
           >
             Keep answering
           </button>

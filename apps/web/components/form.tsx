@@ -23,7 +23,7 @@ export function Field({ label, name, hint, id, className, ...input }: FieldProps
         id={fieldId}
         name={name}
         aria-describedby={hintId}
-        className={`min-h-12 rounded-lg border-2 border-line bg-white px-3 text-lg text-ink focus:border-pen focus:outline-none ${className ?? ""}`}
+        className={`${inputClass} ${className ?? ""}`}
         {...input}
       />
     </div>
@@ -54,7 +54,7 @@ export function TextAreaField({ label, name, hint, id, ...textarea }: TextAreaFi
         name={name}
         aria-describedby={hintId}
         rows={3}
-        className="min-h-24 rounded-lg border-2 border-line bg-white px-3 py-2 text-lg text-ink [field-sizing:content] focus:border-pen focus:outline-none"
+        className={`${inputClass} min-h-24 py-2 [field-sizing:content]`}
         {...textarea}
       />
     </div>
@@ -77,18 +77,22 @@ export function FormSaved({ message }: { message?: string }) {
 export function FormError({ message }: { message?: string }) {
   if (!message) return null;
   return (
-    <p role="alert" className="rounded-lg border-2 border-ink border-l-8 border-l-hl-pink bg-white px-4 py-3 text-lg">
+    <p role="alert" className="rounded-2xl border-2 border-ink bg-blush px-4 py-3 text-lg shadow-pop-sm">
       {message}
     </p>
   );
 }
 
+/** Text inputs: an ink outline that lifts into a pen-blue sticker shadow while typing. */
+export const inputClass =
+  "min-h-12 rounded-xl border-2 border-ink bg-white px-3 text-lg text-ink focus:border-pen focus:shadow-[3px_3px_0_var(--color-pen)] focus:outline-none";
+
 export const primaryButton =
-  "min-h-13 w-full rounded-full bg-pen px-6 text-lg font-extrabold text-white disabled:opacity-60";
+  "pop min-h-13 w-full rounded-full border-2 border-ink bg-pen px-6 text-lg font-extrabold text-white disabled:opacity-60";
 /** Buttons that sit beside other content, not full width. */
 export const smallButton =
-  "inline-flex min-h-11 items-center justify-center rounded-full border-2 border-ink px-4 font-bold disabled:opacity-60";
+  "inline-flex min-h-11 items-center justify-center rounded-full border-2 border-ink bg-white px-4 font-bold shadow-pop-sm disabled:opacity-60";
 export const smallPrimaryButton =
-  "inline-flex min-h-12 items-center justify-center rounded-full bg-pen px-6 text-lg font-extrabold text-white disabled:opacity-60";
+  "pop inline-flex min-h-12 items-center justify-center rounded-full border-2 border-ink bg-pen px-6 text-lg font-extrabold text-white disabled:opacity-60";
 export const secondaryButton =
-  "min-h-13 w-full rounded-full border-2 border-ink px-6 text-lg font-extrabold disabled:opacity-60";
+  "pop min-h-13 w-full rounded-full border-2 border-ink bg-white px-6 text-lg font-extrabold disabled:opacity-60";

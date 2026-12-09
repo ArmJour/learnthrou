@@ -7,7 +7,9 @@ export const metadata: Metadata = { title: "Log in | learnthrou" };
 export default function LoginPage() {
   return (
     <>
-      <h1 className="mt-10 text-4xl font-extrabold">Log in</h1>
+      <h1 className="mt-10 text-5xl font-extrabold">
+        <span className="sweep">Log in</span>
+      </h1>
       <LoginForm />
       <p className="mt-6 text-lg">
         New here?{" "}
@@ -16,11 +18,11 @@ export default function LoginPage() {
         </Link>
       </p>
 
-      <section aria-labelledby="demo-heading" className="mt-12 border-t-2 border-rule pt-8">
-        <h2 id="demo-heading" className="text-xl font-extrabold">
+      <section aria-labelledby="demo-heading" className="mt-12 rounded-3xl border-2 border-ink bg-butter p-5 shadow-pop">
+        <h2 id="demo-heading" className="text-2xl font-extrabold">
           Visiting the launch?
         </h2>
-        <p className="mt-1 text-lg text-ink-soft">Look around as a student, no account needed.</p>
+        <p className="mt-1 text-lg">Look around as a student, no account needed.</p>
         <DemoButton />
       </section>
     </>
