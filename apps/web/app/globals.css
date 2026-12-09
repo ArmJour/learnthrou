@@ -64,13 +64,22 @@ input:checked ~ .hl {
   background-image: linear-gradient(var(--color-hl-pink), var(--color-hl-pink));
 }
 
-/* Exercise-book lines for essay answers. Lines scroll with the text. */
+/*
+  Exercise-book lines for essay answers. Lines scroll with the text.
+  Each line is drawn just under the text baseline, so writing sits on it like
+  in a real exercise book. At this line height the Atkinson baseline is 1.44em
+  down the row (measured); drawing at the row's bottom left the text floating.
+  Everything is in em, so large text keeps the alignment.
+*/
 .ruled {
   --row: 2.25em;
+  --rule-at: 1.62em;
   line-height: var(--row);
   background-image: linear-gradient(
-    transparent calc(var(--row) - 1px),
-    var(--color-rule) calc(var(--row) - 1px)
+    transparent calc(var(--rule-at) - 1px),
+    var(--color-rule) calc(var(--rule-at) - 1px),
+    var(--color-rule) var(--rule-at),
+    transparent var(--rule-at)
   );
   background-size: 100% var(--row);
   background-attachment: local;
