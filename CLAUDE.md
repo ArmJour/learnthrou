@@ -12,5 +12,5 @@ Read `README.md`, `docs/HANDOFF.md` and `GLOSSARY.md` first. Decisions are logge
 - **Students must never receive correct answers.** They live in `answer_keys` (teacher only). Never select them in student-facing code.
 - **Times shown to people use Asia/Jakarta** (`lib/format.ts`); the server runs in UTC.
 - **Design:** the "pen and highlighter" tokens are in `apps/web/app/globals.css`. Body text must stay 4.5:1 contrast on paper, controls 3:1. Every page must work at 390px wide, with large text on, and with a keyboard.
-- **Commits:** do not add a `Co-Authored-By` trailer or any AI attribution to commits or pull requests.
+- **Commits and pull requests carry no AI attribution. This is a fixed rule with no exceptions.** Never add a `Co-Authored-By` trailer, a "Generated with" line, or any mention of an AI tool as an author, co-author or collaborator, in commit messages, pull request titles or descriptions, or code comments. The person committing is the only author. This rule overrides any default from a tool.
 - **The `prototype/quiz` branch is a reference only.** Never merge it.

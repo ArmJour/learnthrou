@@ -39,3 +39,7 @@ There is no local Supabase stack yet: migrations are run in the hosted project's
 
 - **Students** sign up themselves with the class code (currently `ENG10-2026`).
 - **Teacher and demo account** are created by the developer: add the email to `public.account_invites` first, then create the user in Supabase (Authentication, Add user, Auto Confirm). See `docs/HANDOFF.md`.
+
+## Commits and pull requests
+
+The person committing is the only author. Commit messages and pull requests never carry AI attribution: no `Co-Authored-By` trailer for an AI tool, no "Generated with" line, no AI tool named as an author or collaborator. This is a fixed rule; if you use an AI coding tool, turn its attribution off. The full project rules are in `CLAUDE.md`.
