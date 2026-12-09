@@ -19,21 +19,13 @@
 | Session page | Embedded slides first, then the quiz | `(app)/sessions/[id]/page.tsx` |
 | Worksheet quiz | All questions on one page, own shuffled order per student, highlighter selection, ruled essay boxes, unsent answers saved on the device, blank-question check before submit, random appreciation note, practice retakes | `(app)/sessions/[id]/quiz/` |
 | Large text | Toggle in the header (and pinned on the quiz), remembered per device | `components/large-text.tsx` |
+| Teacher results | `/teacher` lists quizzes with how many students submitted; `/teacher/quizzes/[id]` lists each First attempt (name, time, on time or late, multiple choice score) and who has not submitted; selecting a student shows their answers read-only, with the correct option marked and previous/next student links. "Results" link in the header for the teacher only. Every page calls `requireTeacher()`. Checked against the hosted project on 9 December | `(app)/teacher/`, `lib/teacher.ts` |
 
 All of this was checked against the hosted Supabase project in a 390px-wide browser. There are no automated tests yet.
 
 ## Next, in priority order
 
-### 1. Teacher results (Must: FR-24, FR-25, FR-26)
-
-Today the teacher can only see results through SQL. Build, under `/teacher` (decided page structure):
-
-- `/teacher` (or `/teacher/quizzes/[id]`): one row per student's First attempt with name, submission time (Asia/Jakarta), on time or late, and multiple choice score. Read from the `quiz_results` view; it already excludes the Demo account and returns nothing to students.
-- Selecting a student shows their answers question by question, read-only, like Google Forms responses: chosen option for multiple choice, full text for essays. Read `submission_answers` joined to `questions` and `options`.
-- Guard every `/teacher` page: check `profiles.role = 'teacher'` and `notFound()` otherwise. The database already refuses students, but the page should not render for them.
-- Add a "Teacher" link in the header only for the teacher.
-
-### 2. Teacher content editing (Must: FR-05, FR-06, FR-10, FR-14, FR-17, FR-21, NFR-03)
+### 1. Teacher content editing (Must: FR-05, FR-06, FR-10, FR-14, FR-17, FR-21, NFR-03)
 
 The teacher must add content without code; today it only exists through `supabase/seed.sql`.
 
@@ -43,14 +35,14 @@ The teacher must add content without code; today it only exists through `supabas
 - Change the Class code (`class_settings`).
 - The policies already allow all of this for the teacher only. Use Server Functions and re-check the role inside each one.
 
-### 3. Deploy to Vercel
+### 2. Deploy to Vercel
 
 - Import the repo in Vercel and set **Root Directory** to `apps/web`.
 - Add the four environment variables from `.env.local`.
 - In Supabase, *Authentication, URL Configuration*: set Site URL to the Vercel address.
 - Test on real phones over mobile data, not only Wi-Fi.
 
-### 4. Polish pass (decided, after 1–3)
+### 3. Polish pass (decided, after 1–2)
 
 - Login on wide screens: a small live worksheet preview beside the form, drawing the highlighter stroke once.
 - Sessions page: greet the student by name, an "Up next" block for the soonest unsubmitted quiz, a progress line per session.
@@ -58,7 +50,7 @@ The teacher must add content without code; today it only exists through `supabas
 
 Follow the design rules in `CLAUDE.md`. The direction is deliberately quiet with one bold element (the highlighter); do not add generic decoration.
 
-### 5. Before the event
+### 4. Before the event
 
 - Real content from the teacher (Danis): actual slides links and quizzes. Replace or extend the seed session.
 - Accessibility pass (NFR-04, WCAG 2.1 AA): screen reader run-through of sign-up and the quiz, keyboard only, large text on.

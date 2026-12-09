@@ -150,6 +150,7 @@ Decisions confirmed by the developer on 6 December 2026 (terms defined in `GLOSS
 - **Build order:** data model and login first, then the worksheet quiz on real data.
 - **Unsent answers** are saved on the student's device as they type, until they submit. Nothing reaches the teacher before submission.
 - **Pages:** `/sessions`, `/sessions/[id]` (materials, then the quiz), `/sessions/[id]/quiz`; teacher pages under `/teacher`.
+- **Teacher results pages** (9 December 2026): `/teacher` (every quiz, with how many students submitted), `/teacher/quizzes/[id]` (one row per First attempt, sorted by name, plus who has not submitted) and `/teacher/quizzes/[id]/submissions/[submissionId]` (one student's answers in the teacher's question order, with their choice and the correct option marked). Students get a 404 on all of them.
 - **Shuffle order** is fixed per student per quiz: the same on every reload, different between students.
 - **Submission time** is recorded by the server, never the phone, because it decides the on-time/late status.
 - **Sign-up** asks for full name, email, password (at least 8 characters) and the **class code**. The database rejects sign-ups without the current class code, so event visitors cannot create student accounts. The teacher can change the code.
