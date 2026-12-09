@@ -90,6 +90,6 @@ export function Question({ q, value, onChange }: Props) {
 
 function Passage({ text }: { text: string }) {
   return (
-    <blockquote className="mt-4 max-w-[65ch] border-l-4 border-hl pl-4 text-lg leading-relaxed">{text}</blockquote>
+    <blockquote className="mt-4 max-w-[65ch] border-l-4 border-hl pl-4 text-lg leading-relaxed whitespace-pre-line">{text}</blockquote>
   );
 }
