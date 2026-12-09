@@ -34,3 +34,29 @@ export function formatDeadline(iso: string) {
 export function formatShort(iso: string) {
   return format(shortFormat, iso);
 }
+
+const inputFormat = new Intl.DateTimeFormat("en-GB", {
+  timeZone: TZ,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
+/** A stored time as "2026-12-12T23:59" in Jakarta time, for <input type="datetime-local">. */
+export function toJakartaInput(iso: string) {
+  const p = Object.fromEntries(inputFormat.formatToParts(new Date(iso)).map((x) => [x.type, x.value]));
+  return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`;
+}
+
+/**
+ * The value of a datetime-local input, read as Jakarta time, as an ISO string.
+ * Jakarta is UTC+7 all year (no daylight saving), so the offset is fixed.
+ */
+export function fromJakartaInput(value: string): string | null {
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) return null;
+  const date = new Date(`${value}:00+07:00`);
+  return Number.isNaN(date.getTime()) ? null : date.toISOString();
+}

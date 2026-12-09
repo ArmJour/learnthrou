@@ -20,29 +20,20 @@
 | Worksheet quiz | All questions on one page, own shuffled order per student, highlighter selection, ruled essay boxes, unsent answers saved on the device, blank-question check before submit, random appreciation note, practice retakes | `(app)/sessions/[id]/quiz/` |
 | Large text | Toggle in the header (and pinned on the quiz), remembered per device | `components/large-text.tsx` |
 | Teacher results | `/teacher` lists quizzes with how many students submitted; `/teacher/quizzes/[id]` lists each First attempt (name, time, on time or late, multiple choice score) and who has not submitted; selecting a student shows their answers read-only, with the correct option marked and previous/next student links. "Results" link in the header for the teacher only. Every page calls `requireTeacher()`. Checked against the hosted project on 9 December | `(app)/teacher/`, `lib/teacher.ts` |
+| Teacher content editing | `/teacher/sessions`: create, edit and delete Sessions (number, title, summary); add, reorder and remove slides (Google Slides links are turned into embed links); create a Session's Quiz with a deadline in Jakarta time; add, edit, reorder and delete multiple choice questions (2 to 6 options, one correct) and essay questions (optional hint), each with an optional passage and an optional picture (up to 4 MB, alt text required). `/teacher/class-code` changes the Class code. Teacher sub-navigation: Results, Sessions, Class code | `(app)/teacher/`, `teacher/actions.ts`, migration `20261209120000_teacher_content_editing.sql` (applied to the hosted project). Checked as the teacher on 9 December, at 390px with large text |
 
 All of this was checked against the hosted Supabase project in a 390px-wide browser. There are no automated tests yet.
 
 ## Next, in priority order
 
-### 1. Teacher content editing (Must: FR-05, FR-06, FR-10, FR-14, FR-17, FR-21, NFR-03)
-
-The teacher must add content without code; today it only exists through `supabase/seed.sql`.
-
-- Create and edit a Session (title, summary, position).
-- Add slides: a title and an embeddable URL. For Google Slides, *File, Share, Publish to web, Embed* gives the URL.
-- Create the Session's Quiz (title, deadline) and its questions: multiple choice with exactly one correct option (write the correct one to `answer_keys`), essay with an optional hint, optional passage, optional image uploaded to the `question-images` bucket with **required** alt text (the database enforces this).
-- Change the Class code (`class_settings`).
-- The policies already allow all of this for the teacher only. Use Server Functions and re-check the role inside each one.
-
-### 2. Deploy to Vercel
+### 1. Deploy to Vercel
 
 - Import the repo in Vercel and set **Root Directory** to `apps/web`.
 - Add the four environment variables from `.env.local`.
 - In Supabase, *Authentication, URL Configuration*: set Site URL to the Vercel address.
 - Test on real phones over mobile data, not only Wi-Fi.
 
-### 3. Polish pass (decided, after 1–2)
+### 2. Polish pass (decided, after deploying)
 
 - Login on wide screens: a small live worksheet preview beside the form, drawing the highlighter stroke once.
 - Sessions page: greet the student by name, an "Up next" block for the soonest unsubmitted quiz, a progress line per session.
@@ -50,7 +41,7 @@ The teacher must add content without code; today it only exists through `supabas
 
 Follow the design rules in `CLAUDE.md`. The direction is deliberately quiet with one bold element (the highlighter); do not add generic decoration.
 
-### 4. Before the event
+### 3. Before the event
 
 - Real content from the teacher (Danis): actual slides links and quizzes. Replace or extend the seed session.
 - Accessibility pass (NFR-04, WCAG 2.1 AA): screen reader run-through of sign-up and the quiz, keyboard only, large text on.
@@ -63,6 +54,9 @@ Follow the design rules in `CLAUDE.md`. The direction is deliberately quiet with
 - Self-service password reset (FR-04). For now, reset passwords in the Supabase dashboard.
 
 ## Known caveats
+
+- **The teacher's own quiz submissions count as results.** `quiz_results` leaves out only the Demo account, so if the teacher submits a quiz to try it, they appear in Results. Preview quizzes from the student view without submitting, or use the demo button.
+- **Deleted pictures can linger briefly.** Supabase's CDN may keep serving a deleted question picture for a few minutes.
 
 - **Shared demo device:** unsent demo answers are saved in that browser, so on a shared event phone the next visitor may see the previous visitor's unsent answers. Clearing drafts when the demo button is used would fix it.
 - **Image questions:** the seed has none (the prototype's lake picture was dropped until image upload exists).

@@ -25,7 +25,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <div className="flex items-center gap-2">
             {profile?.role === "teacher" && (
               <Link href="/teacher" className="flex min-h-11 items-center rounded-full px-2 font-bold text-pen">
-                Results
+                Teacher
               </Link>
             )}
             <span className="hidden text-ink-soft sm:inline">

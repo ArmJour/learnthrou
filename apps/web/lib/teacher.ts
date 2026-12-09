@@ -32,3 +32,39 @@ export type ResultRow = {
 export function byName(a: { display_name: string }, b: { display_name: string }) {
   return a.display_name.localeCompare(b.display_name, "en", { sensitivity: "base" });
 }
+
+/**
+ * For Server Functions: the Supabase client if the caller is the Teacher,
+ * otherwise null. Every teacher action calls this first, because an action
+ * can be called without going through the page that shows it.
+ */
+export async function teacherForAction() {
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  if (!data?.claims) return null;
+  const { data: profile } = await supabase.from("profiles").select("role").eq("id", data.claims.sub).single();
+  return profile?.role === "teacher" ? supabase : null;
+}
+
+/**
+ * Turns a slides link into one that can be shown inside the page. Accepts the
+ * Google Slides "Publish to web" embed link, its plain published link, or the
+ * editor link (which works when the deck is shared with anyone who has the link).
+ * Returns null for anything that is not an https link.
+ */
+export function toEmbedUrl(input: string): string | null {
+  let url: URL;
+  try {
+    url = new URL(input.trim());
+  } catch {
+    return null;
+  }
+  if (url.protocol !== "https:") return null;
+  url.hash = "";
+  if (url.hostname === "docs.google.com" && url.pathname.startsWith("/presentation/")) {
+    const published = url.pathname.startsWith("/presentation/d/e/");
+    url.pathname = url.pathname.replace(/\/(pub|pubhtml|edit|view|preview|present)?\/?$/, "/embed");
+    if (!published) url.search = "";
+  }
+  return url.toString();
+}
