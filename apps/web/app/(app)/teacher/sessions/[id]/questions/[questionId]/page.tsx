@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { LinkPending } from "@/components/pending";
 import { notFound } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
 import { requireTeacher } from "@/lib/teacher";
 import { QuestionForm } from "../../../../_components/question-form";
 
@@ -21,13 +23,16 @@ type QuestionRow = {
 
 export default async function EditQuestionPage({ params }: { params: Promise<{ id: string; questionId: string }> }) {
   const { id, questionId } = await params;
-  const supabase = await requireTeacher();
+  const supabase = await createClient();
 
-  const { data: q } = await supabase
-    .from("questions")
-    .select("id, quiz_id, kind, prompt, passage, hint, image_path, image_alt, options(id, position, text), quizzes(session_id, title)")
-    .eq("id", questionId)
-    .maybeSingle<QuestionRow>();
+  const [{ data: q }] = await Promise.all([
+    supabase
+      .from("questions")
+      .select("id, quiz_id, kind, prompt, passage, hint, image_path, image_alt, options(id, position, text), quizzes(session_id, title)")
+      .eq("id", questionId)
+      .maybeSingle<QuestionRow>(),
+    requireTeacher(),
+  ]);
   // The question must belong to this session's quiz.
   if (!q || q.quizzes?.session_id !== id) notFound();
 
@@ -46,6 +51,7 @@ export default async function EditQuestionPage({ params }: { params: Promise<{ i
     <main className="mx-auto max-w-2xl px-4 pt-6 pb-16">
       <Link href={`/teacher/sessions/${id}#quiz`} className="inline-flex min-h-11 items-center font-bold text-pen">
         <span aria-hidden className="mr-1">‹</span>Back to the session
+        <LinkPending />
       </Link>
       <p className="mt-4 font-bold text-ink-soft">{q.quizzes?.title}</p>
       <h1 className="mt-1 text-4xl font-extrabold leading-tight">

@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { LinkPending } from "@/components/pending";
 import { notFound } from "next/navigation";
 import { formatDeadline, formatShort } from "@/lib/format";
+import { createClient } from "@/lib/supabase/server";
 import { byName, requireTeacher, type ResultRow } from "@/lib/teacher";
 
 export const metadata: Metadata = { title: "Quiz results | learnthrou" };
@@ -15,7 +17,7 @@ type QuizRow = {
 
 export default async function QuizResultsPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const supabase = await requireTeacher();
+  const supabase = await createClient();
 
   const [{ data: quiz }, { data: results, error }, { data: students }] = await Promise.all([
     supabase
@@ -29,6 +31,7 @@ export default async function QuizResultsPage({ params }: { params: Promise<{ id
       .eq("quiz_id", id)
       .returns<ResultRow[]>(),
     supabase.from("profiles").select("id, display_name").eq("role", "student").eq("is_demo", false),
+    requireTeacher(),
   ]);
   if (!quiz) notFound();
 
@@ -42,6 +45,7 @@ export default async function QuizResultsPage({ params }: { params: Promise<{ id
     <main className="mx-auto max-w-2xl px-4 pt-6 pb-16">
       <Link href="/teacher" className="inline-flex min-h-11 items-center font-bold text-pen">
         <span aria-hidden className="mr-1">‹</span>All results
+        <LinkPending />
       </Link>
 
       {quiz.sessions && (
@@ -101,6 +105,7 @@ export default async function QuizResultsPage({ params }: { params: Promise<{ id
                       <span className="block text-sm text-ink-soft">multiple choice</span>
                     </span>
                   )}
+                  <LinkPending />
                 </Link>
               </li>
             ))}

@@ -1,8 +1,11 @@
+import { cache } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { LinkPending } from "@/components/pending";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { formatDeadline } from "@/lib/format";
+import { getClaims, getProfile } from "@/lib/viewer";
 import { NumSticker } from "@/components/stickers";
 
 type SessionRow = {
@@ -14,13 +17,28 @@ type SessionRow = {
   quizzes: { id: string; title: string; deadline: string; questions: { count: number }[] } | null;
 };
 
-async function loadSession(id: string) {
+/** Cached for one render: the title and the page share one query. */
+const loadSession = cache(async (id: string) => {
   const supabase = await createClient();
   const { data } = await supabase
     .from("sessions")
     .select("id, position, title, summary, materials(id, position, title, url), quizzes(id, title, deadline, questions(count))")
     .eq("id", id)
     .maybeSingle<SessionRow>();
+  return data;
+});
+
+/** The student's First attempt, found by Session so it need not wait for the Quiz to load. */
+async function loadSubmission(sessionId: string) {
+  const claims = await getClaims();
+  if (!claims) return null;
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("submissions")
+    .select("is_late, quizzes!inner(session_id)")
+    .eq("quizzes.session_id", sessionId)
+    .eq("student_id", claims.sub)
+    .maybeSingle();
   return data;
 }
 
@@ -31,25 +49,12 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 
 export default async function SessionPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const session = await loadSession(id);
+  const [session, profile, stored] = await Promise.all([loadSession(id), getProfile(), loadSubmission(id)]);
   if (!session) notFound();
 
-  const supabase = await createClient();
-  const { data: auth } = await supabase.auth.getClaims();
   const quiz = session.quizzes;
-  const { data: profile } = auth?.claims
-    ? await supabase.from("profiles").select("is_demo").eq("id", auth.claims.sub).single()
-    : { data: null };
   // The shared Demo account always starts fresh, so its old submission is ignored.
-  const { data: submission } =
-    quiz && auth?.claims && !profile?.is_demo
-      ? await supabase
-          .from("submissions")
-          .select("is_late")
-          .eq("quiz_id", quiz.id)
-          .eq("student_id", auth.claims.sub)
-          .maybeSingle()
-      : { data: null };
+  const submission = profile?.is_demo ? null : stored;
 
   const materials = [...session.materials].sort((a, b) => a.position - b.position);
   const questionCount = quiz?.questions[0]?.count ?? 0;
@@ -58,6 +63,7 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
     <main className="mx-auto max-w-3xl px-5 pt-2 pb-16">
       <Link href="/sessions" className="inline-flex min-h-11 items-center font-bold text-pen underline-offset-4 hover:underline">
         <span aria-hidden className="mr-1">‹</span>All sessions
+        <LinkPending />
       </Link>
 
       <div className="mt-4 flex items-start gap-5">
@@ -128,6 +134,7 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
                 className="pop pop-light mt-6 inline-grid min-h-13 w-full place-items-center rounded-full border-2 border-ink bg-white px-6 text-lg font-extrabold text-ink focus-visible:outline-white sm:w-auto"
               >
                 Practise again
+                <LinkPending />
               </Link>
             </>
           ) : (
@@ -136,6 +143,7 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
               className="pop pop-light mt-6 inline-grid min-h-13 w-full place-items-center rounded-full border-2 border-ink bg-hl px-6 text-lg font-extrabold text-ink focus-visible:outline-white sm:w-auto"
             >
               Start the quiz
+              <LinkPending />
             </Link>
           )}
         </section>

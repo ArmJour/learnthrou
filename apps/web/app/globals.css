@@ -53,6 +53,12 @@
     font-family: var(--font-marker);
     letter-spacing: -0.01em;
   }
+
+  /* Answer every press at once: the browser's own tap highlight is off below. */
+  a:active,
+  button:active {
+    opacity: 0.7;
+  }
 }
 
 html {
@@ -157,6 +163,22 @@ a:focus-visible .num-sticker {
   rotate: -3deg;
 }
 
+/*
+  Waiting for the server: a pressed link or button pulses until it is done.
+  The short delay keeps fast answers from flickering.
+*/
+.busy,
+a:has([data-link-pending]) {
+  cursor: progress;
+  animation: busy 900ms 100ms ease-in-out infinite alternate;
+}
+
+@keyframes busy {
+  to {
+    opacity: 0.45;
+  }
+}
+
 /* Buttons and tiles that press in like a sticker. */
 .pop {
   --pop-color: var(--color-ink);
@@ -217,6 +239,11 @@ a:focus-visible .num-sticker {
   }
   .sweep {
     animation: none;
+  }
+  .busy,
+  a:has([data-link-pending]) {
+    animation: none;
+    opacity: 0.6;
   }
   .pop:hover,
   .pop:active,

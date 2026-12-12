@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { LinkPending } from "@/components/pending";
 import { createClient } from "@/lib/supabase/server";
 import { formatDeadline } from "@/lib/format";
+import { getClaims, getProfile } from "@/lib/viewer";
 import { NumSticker, quizStatus, StatusSticker } from "@/components/stickers";
 
 export const metadata: Metadata = { title: "Sessions | learnthrou" };
@@ -16,17 +18,16 @@ type SessionRow = {
 
 export default async function SessionsPage() {
   const supabase = await createClient();
-  const { data: auth } = await supabase.auth.getClaims();
-  const userId = auth?.claims?.sub ?? "";
+  const userId = (await getClaims())?.sub ?? "";
 
-  const [{ data: sessions, error }, { data: submissions }, { data: profile }] = await Promise.all([
+  const [{ data: sessions, error }, { data: submissions }, profile] = await Promise.all([
     supabase
       .from("sessions")
       .select("id, position, title, summary, quizzes(id, title, deadline, questions(count))")
       .order("position")
       .returns<SessionRow[]>(),
     supabase.from("submissions").select("quiz_id, is_late").eq("student_id", userId),
-    supabase.from("profiles").select("is_demo, display_name").eq("id", userId).single(),
+    getProfile(),
   ]);
 
   // The shared Demo account always starts fresh, so its old submissions are ignored.
@@ -94,6 +95,7 @@ export default async function SessionsPage() {
                       className="col-start-2 justify-self-start sm:col-start-3 sm:row-start-1"
                     />
                   )}
+                  <LinkPending />
                 </Link>
               </li>
             );
@@ -133,6 +135,7 @@ function UpNext({ session }: { session: SessionRow }) {
           className="pop pop-light relative inline-grid min-h-13 place-items-center justify-self-start rounded-full border-2 border-ink bg-hl px-6 text-lg font-extrabold text-ink focus-visible:outline-white"
         >
           Open the session
+          <LinkPending />
         </Link>
       </div>
     </section>

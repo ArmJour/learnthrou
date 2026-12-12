@@ -1,12 +1,16 @@
 import type { Metadata } from "next";
+import { createClient } from "@/lib/supabase/server";
 import { requireTeacher } from "@/lib/teacher";
 import { ClassCodeForm } from "../_components/forms";
 
 export const metadata: Metadata = { title: "Class code | learnthrou" };
 
 export default async function ClassCodePage() {
-  const supabase = await requireTeacher();
-  const { data } = await supabase.from("class_settings").select("class_code").maybeSingle();
+  const supabase = await createClient();
+  const [{ data }] = await Promise.all([
+    supabase.from("class_settings").select("class_code").maybeSingle(),
+    requireTeacher(),
+  ]);
 
   return (
     <main className="mx-auto max-w-2xl px-4 pt-8 pb-16">

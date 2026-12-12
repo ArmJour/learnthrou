@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { LinkPending } from "@/components/pending";
 import { notFound } from "next/navigation";
 import { formatDeadline } from "@/lib/format";
+import { createClient } from "@/lib/supabase/server";
 import { byName, requireTeacher } from "@/lib/teacher";
 
 export const metadata: Metadata = { title: "Student answers | learnthrou" };
@@ -30,7 +32,7 @@ type Params = Promise<{ id: string; submissionId: string }>;
 /** FR-25: one student's First attempt, read-only, question by question in the teacher's order. */
 export default async function SubmissionPage({ params }: { params: Params }) {
   const { id: quizId, submissionId } = await params;
-  const supabase = await requireTeacher();
+  const supabase = await createClient();
 
   const [{ data: submission }, { data: questions }, { data: answers }, { data: siblings }] = await Promise.all([
     supabase
@@ -47,6 +49,7 @@ export default async function SubmissionPage({ params }: { params: Params }) {
       .returns<QuestionRow[]>(),
     supabase.from("submission_answers").select("question_id, option_id, essay_text").eq("submission_id", submissionId),
     supabase.from("quiz_results").select("submission_id, display_name").eq("quiz_id", quizId),
+    requireTeacher(),
   ]);
   // Results are Students only: the Demo account and the teacher's own tries are left out everywhere.
   const owner = submission?.profiles;
@@ -79,6 +82,7 @@ export default async function SubmissionPage({ params }: { params: Params }) {
     <main className="mx-auto max-w-2xl px-4 pt-6 pb-16">
       <Link href={`/teacher/quizzes/${quizId}`} className="inline-flex min-h-11 items-center font-bold text-pen">
         <span aria-hidden className="mr-1">‹</span>All students
+        <LinkPending />
       </Link>
 
       <p className="mt-4 font-bold text-ink-soft">
@@ -165,6 +169,7 @@ export default async function SubmissionPage({ params }: { params: Params }) {
               <span aria-hidden className="mr-1">‹</span>
               <span className="sr-only">Previous student: </span>
               {prev.display_name}
+              <LinkPending />
             </Link>
           ) : (
             <span />
@@ -177,6 +182,7 @@ export default async function SubmissionPage({ params }: { params: Params }) {
               <span className="sr-only">Next student: </span>
               {next.display_name}
               <span aria-hidden className="ml-1">›</span>
+              <LinkPending />
             </Link>
           )}
         </nav>

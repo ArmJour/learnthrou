@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { LinkPending } from "@/components/pending";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { LargeTextToggle } from "@/components/large-text";
 import type { QuizForStudent } from "@/lib/quiz";
@@ -145,6 +146,7 @@ export function Worksheet({ quiz, sessionHref, sessionLabel, draftKey, clearOthe
         <Link href={sessionHref} className="inline-flex min-h-11 items-center font-bold text-pen underline-offset-4 hover:underline">
           <span aria-hidden className="mr-1">‹</span>
           {sessionLabel}
+          <LinkPending />
         </Link>
         <h1 className="mt-2 text-[clamp(2.4rem,9vw,4rem)] leading-[1.05] font-extrabold text-balance">
           <span className="sweep">{quiz.title}</span>

@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { LinkPending } from "@/components/pending";
 import { NumSticker } from "@/components/stickers";
 import { smallPrimaryButton } from "@/components/form";
 import { formatDeadline } from "@/lib/format";
+import { createClient } from "@/lib/supabase/server";
 import { requireTeacher } from "@/lib/teacher";
 
 export const metadata: Metadata = { title: "Sessions | learnthrou" };
@@ -16,12 +18,15 @@ type SessionRow = {
 };
 
 export default async function TeacherSessionsPage() {
-  const supabase = await requireTeacher();
-  const { data: sessions, error } = await supabase
-    .from("sessions")
-    .select("id, position, title, materials(count), quizzes(title, deadline, questions(count))")
-    .order("position")
-    .returns<SessionRow[]>();
+  const supabase = await createClient();
+  const [{ data: sessions, error }] = await Promise.all([
+    supabase
+      .from("sessions")
+      .select("id, position, title, materials(count), quizzes(title, deadline, questions(count))")
+      .order("position")
+      .returns<SessionRow[]>(),
+    requireTeacher(),
+  ]);
 
   return (
     <main className="mx-auto max-w-2xl px-4 pt-8 pb-16">
@@ -29,6 +34,7 @@ export default async function TeacherSessionsPage() {
         <h1 className="text-4xl font-extrabold">Sessions</h1>
         <Link href="/teacher/sessions/new" className={smallPrimaryButton}>
           Add a session
+          <LinkPending />
         </Link>
       </div>
       <p className="mt-2 text-lg text-ink-soft">Each session has its slides and at most one quiz.</p>
@@ -59,6 +65,7 @@ export default async function TeacherSessionsPage() {
                       : "No quiz"}
                   </p>
                 </div>
+                <LinkPending />
               </Link>
             </li>
           );

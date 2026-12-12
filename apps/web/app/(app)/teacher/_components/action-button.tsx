@@ -47,7 +47,7 @@ export function ActionButton({ action, children, confirm, className, ...rest }: 
         ref={button}
         type="submit"
         aria-disabled={pending}
-        className={`${className ?? ""} aria-disabled:opacity-60`}
+        className={`${className ?? ""} ${pending ? "busy" : ""}`}
         aria-label={rest["aria-label"]}
       >
         {children}

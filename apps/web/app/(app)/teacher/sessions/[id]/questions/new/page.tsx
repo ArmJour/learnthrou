@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { LinkPending } from "@/components/pending";
 import { notFound } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
 import { requireTeacher } from "@/lib/teacher";
 import { QuestionForm } from "../../../../_components/question-form";
 
@@ -15,19 +17,23 @@ export default async function NewQuestionPage({
 }) {
   const [{ id }, { kind: rawKind }] = await Promise.all([params, searchParams]);
   const kind = rawKind === "essay" ? "essay" : "mc";
-  const supabase = await requireTeacher();
+  const supabase = await createClient();
 
-  const { data: quiz } = await supabase
-    .from("quizzes")
-    .select("id, title, sessions(position, title)")
-    .eq("session_id", id)
-    .maybeSingle<{ id: string; title: string; sessions: { position: number; title: string } | null }>();
+  const [{ data: quiz }] = await Promise.all([
+    supabase
+      .from("quizzes")
+      .select("id, title, sessions(position, title)")
+      .eq("session_id", id)
+      .maybeSingle<{ id: string; title: string; sessions: { position: number; title: string } | null }>(),
+    requireTeacher(),
+  ]);
   if (!quiz) notFound();
 
   return (
     <main className="mx-auto max-w-2xl px-4 pt-6 pb-16">
       <Link href={`/teacher/sessions/${id}#quiz`} className="inline-flex min-h-11 items-center font-bold text-pen">
         <span aria-hidden className="mr-1">‹</span>Back to the session
+        <LinkPending />
       </Link>
       <p className="mt-4 font-bold text-ink-soft">
         {quiz.sessions && <>Session {quiz.sessions.position}: </>}

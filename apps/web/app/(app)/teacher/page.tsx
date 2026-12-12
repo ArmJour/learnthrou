@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { LinkPending } from "@/components/pending";
 import { NumSticker } from "@/components/stickers";
 import { formatDeadline } from "@/lib/format";
+import { createClient } from "@/lib/supabase/server";
 import { requireTeacher } from "@/lib/teacher";
 
 export const metadata: Metadata = { title: "Results | learnthrou" };
@@ -14,7 +16,7 @@ type SessionRow = {
 };
 
 export default async function TeacherPage() {
-  const supabase = await requireTeacher();
+  const supabase = await createClient();
 
   const [{ data: sessions, error }, { data: results }, { count: studentCount }] = await Promise.all([
     supabase
@@ -28,6 +30,7 @@ export default async function TeacherPage() {
       .select("id", { count: "exact", head: true })
       .eq("role", "student")
       .eq("is_demo", false),
+    requireTeacher(),
   ]);
 
   const submitted = new Map<string, { total: number; late: number }>();
@@ -75,6 +78,7 @@ export default async function TeacherPage() {
                   </p>
                   <p className="mt-1 text-ink-soft">Due {formatDeadline(quiz.deadline)}</p>
                 </div>
+                <LinkPending />
               </Link>
             </li>
           );
