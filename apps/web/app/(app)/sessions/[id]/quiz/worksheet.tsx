@@ -106,7 +106,7 @@ export function Worksheet({ quiz, sessionHref, sessionLabel, draftKey, clearOthe
     startTransition(async () => {
       const result = await submitQuiz(quiz.id, payload);
       if (!result.ok) {
-        setError(`${result.error} Your answers are still saved on this phone.`);
+        setError(`${result.error} Your answers are still saved on this device.`);
         return;
       }
       try {
@@ -160,7 +160,7 @@ export function Worksheet({ quiz, sessionHref, sessionLabel, draftKey, clearOthe
         ) : (
           <>
             <p className="mt-4 max-w-[60ch] text-lg">
-              {total} questions. Answer them in any order, then submit at the bottom. Your answers save on this phone
+              {total} questions. Answer them in any order, then submit at the bottom. Your answers save on this device
               as you go.
             </p>
             {quiz.isPastDeadline ? (
