@@ -4,7 +4,8 @@ import { LinkPending } from "@/components/pending";
 import { createClient } from "@/lib/supabase/server";
 import { formatDeadline } from "@/lib/format";
 import { getClaims, getProfile } from "@/lib/viewer";
-import { NumSticker, quizStatus, StatusSticker } from "@/components/stickers";
+import { quizStatus, StatusSticker } from "@/components/stickers";
+import { stickerStyle } from "@/lib/stickers";
 
 export const metadata: Metadata = { title: "Sessions | learnthrou" };
 
@@ -47,96 +48,179 @@ export default async function SessionsPage() {
   const firstName = profile?.is_demo ? null : profile?.display_name?.split(" ")[0];
 
   return (
-    <main className="pb-16">
-      <div className="mx-auto max-w-5xl px-5 pt-4">
-        <h1 className="text-[clamp(2.9rem,13vw,5.5rem)] leading-none font-extrabold">
+    <main className="notebook min-h-[calc(100dvh-4.25rem)] pb-20">
+      <div className="mx-auto max-w-7xl px-5 pt-5 lg:pt-8">
+        <h1 className="text-[clamp(2.9rem,13vw,5rem)] leading-none font-extrabold">
           <span className="sweep">Sessions</span>
         </h1>
-        <p className="mt-4 max-w-[38ch] text-xl text-ink-soft">
-          {firstName && withQuiz.length > 0
-            ? `${firstName}, you've sent ${sentCount} of ${withQuiz.length} ${withQuiz.length === 1 ? "quiz" : "quizzes"}. Read each session's slides, then take its quiz.`
-            : "Read each session's slides, then take its quiz."}
+        <p className="mt-4 max-w-[60ch] text-xl text-ink-soft">
+          {firstName && `Hi ${firstName}! `}Read each session&apos;s slides, then take its quiz.
         </p>
-      </div>
 
-      {error && (
-        <p role="alert" className="mx-auto mt-8 max-w-5xl px-5 text-lg">
-          Sessions couldn&apos;t load. Refresh the page to try again.
-        </p>
-      )}
+        {error && (
+          <p role="alert" className="mt-8 text-lg">
+            Sessions couldn&apos;t load. Refresh the page to try again.
+          </p>
+        )}
 
-      {next && <UpNext session={next} />}
+        {withQuiz.length > 0 && (
+          <div className="mt-8 grid grid-cols-1 gap-7 lg:grid-cols-[minmax(0,1fr)_22rem]">
+            {next ? <UpNext session={next} overdue={new Date(next.quizzes!.deadline).getTime() < now} /> : <AllSent />}
+            <Progress sessions={withQuiz} isSent={(quizId) => submitted.has(quizId)} sentCount={sentCount} />
+          </div>
+        )}
 
-      <div className="mx-auto max-w-5xl px-5">
         {sessions && sessions.length === 0 && (
           <p className="mt-10 text-lg">No sessions yet. Your teacher will add the first one soon.</p>
         )}
 
-        <ol aria-label="All sessions" className="mt-10 border-b-2 border-ink empty:border-b-0">
-          {list.map((s) => {
-            const quiz = s.quizzes;
-            return (
-              <li key={s.id} className="border-t-2 border-ink">
-                <Link
-                  href={`/sessions/${s.id}`}
-                  className="group grid grid-cols-[4.25rem_1fr] items-start gap-x-4 gap-y-3 py-5 sm:grid-cols-[5.5rem_1fr_auto] sm:items-center sm:gap-x-6"
-                >
-                  <NumSticker n={s.position} className="size-[4.25rem] text-[2.6rem] sm:size-[5.5rem] sm:text-[3.4rem]" />
-                  <span className="min-w-0">
-                    <h2 className="text-2xl leading-tight font-extrabold underline-offset-[0.2em] group-hover:underline group-hover:decoration-hl-pink group-hover:decoration-[3px]">
-                      <span className="sr-only">Session {s.position}: </span>
-                      {s.title}
-                    </h2>
-                    {s.summary && <span className="mt-1 block max-w-[60ch] text-lg text-ink-soft">{s.summary}</span>}
-                  </span>
-                  {quiz && (
-                    <StatusSticker
-                      status={quizStatus(quiz.deadline, submitted.get(quiz.id))}
-                      className="col-start-2 justify-self-start sm:col-start-3 sm:row-start-1"
-                    />
-                  )}
-                  <LinkPending />
-                </Link>
-              </li>
-            );
-          })}
-        </ol>
+        {list.length > 0 && (
+          <section aria-labelledby="all-heading" className="mt-14">
+            <h2 id="all-heading" className="text-3xl font-extrabold">
+              All sessions
+            </h2>
+            <ol className="mt-6 grid grid-cols-1 gap-7 sm:grid-cols-2 xl:grid-cols-3">
+              {list.map((s) => (
+                <li key={s.id}>
+                  <SessionCard session={s} submittedLate={s.quizzes ? submitted.get(s.quizzes.id) : undefined} />
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
       </div>
     </main>
   );
 }
 
-/** The next quiz to do, on a full-width ink band. */
-function UpNext({ session }: { session: SessionRow }) {
-  const quiz = session.quizzes!;
-  const count = quiz.questions[0]?.count ?? 0;
+const questionsLabel = (count: number) => `${count} ${count === 1 ? "question" : "questions"}`;
+
+/** One session as a sticker card: its colour and number on top, what it is about below. */
+function SessionCard({ session, submittedLate }: { session: SessionRow; submittedLate: boolean | undefined }) {
+  const quiz = session.quizzes;
   return (
-    <section aria-labelledby="next-heading" className="relative mt-10 overflow-hidden bg-ink text-white">
-      <Doodle />
-      <div className="relative mx-auto grid max-w-5xl gap-4 px-5 py-8 sm:grid-cols-[auto_1fr_auto] sm:items-center sm:gap-8">
+    <Link
+      href={`/sessions/${session.id}`}
+      style={stickerStyle(session.position)}
+      className="pop group flex h-full flex-col overflow-hidden rounded-3xl border-2 border-ink bg-white"
+    >
+      <span className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-ink bg-(--c) px-5 py-4">
         <span
           aria-hidden
-          className="grid size-26 -rotate-5 place-items-center rounded-[1.6rem] border-3 border-white bg-butter font-marker text-7xl font-extrabold text-ink shadow-[5px_5px_0_var(--color-hl-pink)]"
+          className="num-sticker size-16 text-[2.4rem]"
+          style={{ "--c": "white" } as React.CSSProperties}
         >
           {session.position}
         </span>
-        <div>
-          <p className="text-[#dfe3f7]">Up next, due {formatDeadline(quiz.deadline)}</p>
-          <h2 id="next-heading" className="mt-1 text-3xl leading-tight font-extrabold text-balance">
+        {quiz && <StatusSticker status={quizStatus(quiz.deadline, submittedLate)} />}
+      </span>
+      <div className="flex flex-1 flex-col px-5 pt-4 pb-5">
+        <h3 className="font-marker text-2xl leading-tight font-extrabold underline-offset-[0.2em] group-hover:underline group-hover:decoration-hl-pink group-hover:decoration-[3px]">
+          <span className="sr-only">Session {session.position}: </span>
+          {session.title}
+        </h3>
+        {session.summary && <span className="mt-2 block text-lg text-ink-soft">{session.summary}</span>}
+        <span className="mt-auto flex items-center justify-between gap-3 pt-4 font-bold">
+          {quiz ? `Quiz: ${questionsLabel(quiz.questions[0]?.count ?? 0)}` : "No quiz"}
+          <span aria-hidden className="text-2xl leading-none text-pen transition-[translate] group-hover:translate-x-1 motion-reduce:transition-none">
+            →
+          </span>
+        </span>
+      </div>
+      <LinkPending />
+    </Link>
+  );
+}
+
+/** The next quiz to do, on a big ink card. */
+function UpNext({ session, overdue }: { session: SessionRow; overdue: boolean }) {
+  const quiz = session.quizzes!;
+  return (
+    <section
+      aria-labelledby="next-heading"
+      className="relative overflow-hidden rounded-3xl border-2 border-ink bg-ink p-6 text-white shadow-[6px_6px_0_var(--color-hl-pink)] sm:p-8"
+    >
+      <Doodle />
+      <div className="relative flex flex-col gap-5 sm:flex-row sm:gap-8">
+        <span
+          aria-hidden
+          className="grid size-26 shrink-0 -rotate-5 place-items-center rounded-[1.6rem] border-3 border-white bg-butter font-marker text-7xl font-extrabold text-ink shadow-[5px_5px_0_var(--color-hl-pink)]"
+        >
+          {session.position}
+        </span>
+        <div className="min-w-0">
+          <p className="text-lg text-[#dfe3f7]">
+            {overdue ? "Still to send, was due" : "Up next, due"} {formatDeadline(quiz.deadline)}
+          </p>
+          <h2 id="next-heading" className="mt-1 text-4xl leading-tight font-extrabold text-balance">
             <span className="sr-only">Session {session.position}: </span>
             {session.title}
           </h2>
-          <p className="mt-1 text-[#dfe3f7]">
-            {count} {count === 1 ? "question" : "questions"}. Read the slides first, then take the quiz.
+          <p className="mt-2 max-w-[46ch] text-lg text-[#dfe3f7]">
+            {questionsLabel(quiz.questions[0]?.count ?? 0)}. Read the slides first, then take the quiz.
           </p>
+          <Link
+            href={`/sessions/${session.id}`}
+            className="pop pop-light mt-6 inline-grid min-h-13 place-items-center rounded-full border-2 border-ink bg-hl px-6 text-lg font-extrabold text-ink focus-visible:outline-white"
+          >
+            Open the session
+            <LinkPending />
+          </Link>
         </div>
-        <Link
-          href={`/sessions/${session.id}`}
-          className="pop pop-light relative inline-grid min-h-13 place-items-center justify-self-start rounded-full border-2 border-ink bg-hl px-6 text-lg font-extrabold text-ink focus-visible:outline-white"
-        >
-          Open the session
-          <LinkPending />
-        </Link>
+      </div>
+    </section>
+  );
+}
+
+/** Takes the place of UpNext once every quiz is in. */
+function AllSent() {
+  return (
+    <section className="grid content-center rounded-3xl border-2 border-ink bg-mint p-6 shadow-pop-lg sm:p-8">
+      <h2 className="text-4xl leading-tight font-extrabold">You&apos;re all caught up!</h2>
+      <p className="mt-2 max-w-[46ch] text-lg">
+        Every quiz is sent. Open any session to read it again or practise its quiz.
+      </p>
+    </section>
+  );
+}
+
+/** A sticker sheet: one number per quiz, coloured in once the quiz is sent. */
+function Progress({
+  sessions,
+  isSent,
+  sentCount,
+}: {
+  sessions: SessionRow[];
+  isSent: (quizId: string) => boolean;
+  sentCount: number;
+}) {
+  return (
+    <section aria-labelledby="progress-heading" className="rounded-3xl border-2 border-ink bg-white p-6 shadow-pop-lg">
+      <h2 id="progress-heading" className="text-2xl font-extrabold">
+        Your quizzes
+      </h2>
+      <p className="mt-1 text-lg text-ink-soft">
+        <span className="font-bold text-ink">
+          {sentCount} of {sessions.length}
+        </span>{" "}
+        sent
+      </p>
+      {/* The sentence above says the same thing in words. */}
+      <div aria-hidden className="mt-5 flex flex-wrap gap-3">
+        {sessions.map((s) =>
+          isSent(s.quizzes!.id) ? (
+            <span key={s.id} className="num-sticker size-12 text-2xl" style={stickerStyle(s.position)}>
+              ✓
+            </span>
+          ) : (
+            <span
+              key={s.id}
+              className="grid size-12 place-items-center rounded-[0.6rem] border-2 border-dashed border-line font-marker text-xl font-extrabold text-ink-soft"
+            >
+              {s.position}
+            </span>
+          ),
+        )}
       </div>
     </section>
   );
@@ -148,7 +232,7 @@ function Doodle() {
     <svg
       aria-hidden
       viewBox="0 0 140 110"
-      className="pointer-events-none absolute -right-3 -bottom-3 w-32 opacity-90 sm:-top-3 sm:right-2 sm:bottom-auto sm:w-24 sm:rotate-12"
+      className="pointer-events-none absolute top-5 right-3 w-28 opacity-90 sm:top-auto sm:right-4 sm:bottom-3 sm:w-40"
     >
       <path
         d="M70 14l9 20 22 3-16 15 4 22-19-11-19 11 4-22-16-15 22-3Z"

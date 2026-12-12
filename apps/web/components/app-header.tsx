@@ -16,7 +16,7 @@ export function AppHeader({ name, isTeacher }: Props) {
   return (
     // text-ink: the built-in 404 page turns body text white in dark mode.
     <header className="border-b-2 border-ink bg-white text-ink">
-      <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-2 gap-y-1 px-5 py-2.5">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-2 gap-y-1 px-5 py-2.5">
         <Link href="/sessions" aria-label="learnthrou, all sessions" className="flex min-h-11 items-center">
           <Wordmark className="text-[1.35rem] sm:text-3xl" />
           <LinkPending />

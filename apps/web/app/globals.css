@@ -9,8 +9,11 @@
   Contrast on paper: ink 13.9:1, ink-soft 6.8:1, pen 6.7:1, line 3.4:1 (non-text UI).
   Every pastel and sticker colour carries ink text at 9:1 or more.
   Rule is decorative only (ruled essay lines), never the sole boundary of a control.
+
+  "static" keeps every colour in the CSS: the session colours are only named from
+  lib/stickers.ts, where Tailwind does not see them.
 */
-@theme {
+@theme static {
   --color-paper: #f5f7fc;
   --color-ink: #18215a;
   --color-ink-soft: #4b5482;
@@ -229,6 +232,15 @@ a:has([data-link-pending]) {
   );
   background-size: 100% var(--row);
   background-attachment: local;
+}
+
+/* Faint exercise-book lines behind a whole page, so wide screens don't look bare. */
+.notebook {
+  background-image: linear-gradient(
+    transparent calc(100% - 1px),
+    color-mix(in srgb, var(--color-rule) 55%, transparent) calc(100% - 1px)
+  );
+  background-size: 100% 2.25rem;
 }
 
 @media (prefers-reduced-motion: reduce) {
