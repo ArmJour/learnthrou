@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { LinkPending } from "@/components/pending";
 import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 
@@ -76,6 +77,7 @@ export function Appreciation({ first, submittedAt, isLate, sessionHref, onRetake
           className="pop grid min-h-13 place-items-center rounded-full border-2 border-ink bg-pen px-6 text-lg font-extrabold text-white"
         >
           Back to the session
+          <LinkPending />
         </Link>
         <button type="button" onClick={onRetake} className="mt-1 min-h-12 rounded-full px-6 font-bold text-pen underline-offset-4 hover:underline">
           Practise again

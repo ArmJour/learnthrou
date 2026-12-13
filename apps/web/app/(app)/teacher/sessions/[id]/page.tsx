@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { LinkPending } from "@/components/pending";
 import { notFound } from "next/navigation";
 import { smallButton } from "@/components/form";
 import { toJakartaInput } from "@/lib/format";
+import { createClient } from "@/lib/supabase/server";
 import { requireTeacher } from "@/lib/teacher";
 import { deleteMaterial, deleteQuestion, deleteQuiz, deleteSession, moveItem } from "../../actions";
 import { ActionButton } from "../../_components/action-button";
@@ -36,15 +38,18 @@ const arrowButton =
 
 export default async function EditSessionPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const supabase = await requireTeacher();
+  const supabase = await createClient();
 
-  const { data: session } = await supabase
-    .from("sessions")
-    .select(
-      "id, position, title, summary, materials(id, position, title, url), quizzes(id, title, deadline, questions(id, position, kind, prompt, image_path, options(id, text)))",
-    )
-    .eq("id", id)
-    .maybeSingle<SessionRow>();
+  const [{ data: session }] = await Promise.all([
+    supabase
+      .from("sessions")
+      .select(
+        "id, position, title, summary, materials(id, position, title, url), quizzes(id, title, deadline, questions(id, position, kind, prompt, image_path, options(id, text)))",
+      )
+      .eq("id", id)
+      .maybeSingle<SessionRow>(),
+    requireTeacher(),
+  ]);
   if (!session) notFound();
 
   const quiz = session.quizzes;
@@ -67,9 +72,11 @@ export default async function EditSessionPage({ params }: { params: Promise<{ id
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Link href="/teacher/sessions" className="inline-flex min-h-11 items-center font-bold text-pen">
           <span aria-hidden className="mr-1">‹</span>All sessions
+          <LinkPending />
         </Link>
         <Link href={`/sessions/${session.id}`} className="inline-flex min-h-11 items-center font-bold text-pen">
           See it as a student<span aria-hidden className="ml-1">›</span>
+          <LinkPending />
         </Link>
       </div>
 
@@ -200,6 +207,7 @@ export default async function EditSessionPage({ params }: { params: Promise<{ id
                       <div className="mt-3 flex flex-wrap items-center gap-2">
                         <Link href={`/teacher/sessions/${session.id}/questions/${q.id}`} className={smallButton}>
                           Edit<span className="sr-only"> question {i + 1}</span>
+                          <LinkPending />
                         </Link>
                         <ActionButton
                           action={moveItem.bind(null, "question", q.id, true)}
@@ -233,9 +241,11 @@ export default async function EditSessionPage({ params }: { params: Promise<{ id
             <div className="mt-6 flex flex-wrap gap-3">
               <Link href={`/teacher/sessions/${session.id}/questions/new?kind=mc`} className={smallButton}>
                 Add a multiple choice question
+                <LinkPending />
               </Link>
               <Link href={`/teacher/sessions/${session.id}/questions/new?kind=essay`} className={smallButton}>
                 Add an essay question
+                <LinkPending />
               </Link>
             </div>
 

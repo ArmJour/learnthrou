@@ -1,20 +1,18 @@
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { getClaims, getProfile } from "@/lib/viewer";
 
 /**
  * Call at the top of every /teacher page. Students get a 404 so the page does
  * not reveal that it exists. The database is still the real guard: results and
  * answer keys are refused to anyone but the Teacher by row level security.
+ *
+ * To save a round trip, run it in the same Promise.all as the page's first
+ * queries: if the check fails, the page stops and their results are dropped.
  */
 export async function requireTeacher() {
-  const supabase = await createClient();
-  const { data } = await supabase.auth.getClaims();
-  if (!data?.claims) redirect("/login");
-
-  const { data: profile } = await supabase.from("profiles").select("role").eq("id", data.claims.sub).single();
-  if (profile?.role !== "teacher") notFound();
-
-  return supabase;
+  if (!(await getClaims())) redirect("/login");
+  if ((await getProfile())?.role !== "teacher") notFound();
 }
 
 /** One row of the quiz_results view (First attempts only, Demo account left out). */

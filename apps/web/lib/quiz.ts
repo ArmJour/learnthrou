@@ -49,13 +49,22 @@ type Row = {
 export async function loadQuizForStudent(sessionId: string, studentId: string): Promise<QuizForStudent | null> {
   const supabase = await createClient();
 
-  const { data: quiz } = await supabase
-    .from("quizzes")
-    .select(
-      "id, title, deadline, questions(id, position, kind, prompt, passage, hint, image_path, image_alt, options(id, position, text))",
-    )
-    .eq("session_id", sessionId)
-    .maybeSingle<Row>();
+  // The submission is found by Session, so both queries can run at once.
+  const [{ data: quiz }, { data: submission }] = await Promise.all([
+    supabase
+      .from("quizzes")
+      .select(
+        "id, title, deadline, questions(id, position, kind, prompt, passage, hint, image_path, image_alt, options(id, position, text))",
+      )
+      .eq("session_id", sessionId)
+      .maybeSingle<Row>(),
+    supabase
+      .from("submissions")
+      .select("submitted_at, is_late, quizzes!inner(session_id)")
+      .eq("quizzes.session_id", sessionId)
+      .eq("student_id", studentId)
+      .maybeSingle(),
+  ]);
   if (!quiz) return null;
 
   const paths = quiz.questions.map((q) => q.image_path).filter((p): p is string => Boolean(p));
@@ -64,13 +73,6 @@ export async function loadQuizForStudent(sessionId: string, studentId: string): 
     const { data } = await supabase.storage.from("question-images").createSignedUrls(paths, 60 * 60 * 3);
     for (const s of data ?? []) if (s.path && s.signedUrl) signed.set(s.path, s.signedUrl);
   }
-
-  const { data: submission } = await supabase
-    .from("submissions")
-    .select("submitted_at, is_late")
-    .eq("quiz_id", quiz.id)
-    .eq("student_id", studentId)
-    .maybeSingle();
 
   const random = seededRandom(`${studentId}:${quiz.id}`);
   const ordered = [...quiz.questions].sort((a, b) => a.position - b.position);

@@ -35,7 +35,6 @@ All of this was checked against the hosted Supabase project in a 390px-wide brow
 
 ### 2. Polish pass (decided, after deploying)
 
-- Login on wide screens: a small live worksheet preview beside the form, drawing the highlighter stroke once.
 - Optional cover picture per Session, with a drawn pattern when there is none.
 
 Follow the design rules in `CLAUDE.md`. The direction is "ink and stickers": big ink structure, sticker details (see `globals.css` and the decision log). Reuse `NumSticker`, `StatusSticker`, `.pop` and `.sweep` rather than inventing new decoration; keep `.sweep` to page titles.

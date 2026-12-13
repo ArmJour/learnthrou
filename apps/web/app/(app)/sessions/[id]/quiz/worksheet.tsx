@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { LinkPending } from "@/components/pending";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { LargeTextToggle } from "@/components/large-text";
 import type { QuizForStudent } from "@/lib/quiz";
@@ -105,7 +106,7 @@ export function Worksheet({ quiz, sessionHref, sessionLabel, draftKey, clearOthe
     startTransition(async () => {
       const result = await submitQuiz(quiz.id, payload);
       if (!result.ok) {
-        setError(`${result.error} Your answers are still saved on this phone.`);
+        setError(`${result.error} Your answers are still saved on this device.`);
         return;
       }
       try {
@@ -145,6 +146,7 @@ export function Worksheet({ quiz, sessionHref, sessionLabel, draftKey, clearOthe
         <Link href={sessionHref} className="inline-flex min-h-11 items-center font-bold text-pen underline-offset-4 hover:underline">
           <span aria-hidden className="mr-1">‹</span>
           {sessionLabel}
+          <LinkPending />
         </Link>
         <h1 className="mt-2 text-[clamp(2.4rem,9vw,4rem)] leading-[1.05] font-extrabold text-balance">
           <span className="sweep">{quiz.title}</span>
@@ -158,7 +160,7 @@ export function Worksheet({ quiz, sessionHref, sessionLabel, draftKey, clearOthe
         ) : (
           <>
             <p className="mt-4 max-w-[60ch] text-lg">
-              {total} questions. Answer them in any order, then submit at the bottom. Your answers save on this phone
+              {total} questions. Answer them in any order, then submit at the bottom. Your answers save on this device
               as you go.
             </p>
             {quiz.isPastDeadline ? (

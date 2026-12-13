@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { LinkPending } from "@/components/pending";
 import { useId, useState } from "react";
 import { Field, FormError, TextAreaField, smallButton, smallPrimaryButton, inputClass } from "@/components/form";
 import { saveQuestion } from "../actions";
@@ -204,6 +205,7 @@ export function QuestionForm({
         </button>
         <Link href={`/teacher/sessions/${sessionId}#quiz`} className="inline-flex min-h-11 items-center px-2 font-bold text-pen">
           Cancel
+          <LinkPending />
         </Link>
       </div>
     </form>
