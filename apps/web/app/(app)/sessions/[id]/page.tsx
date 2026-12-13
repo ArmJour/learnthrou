@@ -5,6 +5,7 @@ import { LinkPending } from "@/components/pending";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { formatDeadline } from "@/lib/format";
+import { toEmbedLink } from "@/lib/embed";
 import { getClaims, getProfile } from "@/lib/viewer";
 import { NumSticker } from "@/components/stickers";
 
@@ -16,6 +17,12 @@ type SessionRow = {
   materials: { id: string; position: number; title: string; url: string }[];
   quizzes: { id: string; title: string; deadline: string; questions: { count: number }[] } | null;
 };
+
+/** Links saved before Canva links were rewritten on save still get their embed form. */
+function frameSrc(saved: string) {
+  const link = toEmbedLink(saved);
+  return "url" in link ? link.url : saved;
+}
 
 /** Cached for one render: the title and the page share one query. */
 const loadSession = cache(async (id: string) => {
@@ -95,7 +102,7 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
                   <h3 className="text-xl font-bold">{m.title}</h3>
                   <div className="mt-3 aspect-video overflow-hidden rounded-2xl border-2 border-ink bg-white shadow-pop">
                     <iframe
-                      src={m.url}
+                      src={frameSrc(m.url)}
                       title={m.title}
                       loading="lazy"
                       allowFullScreen

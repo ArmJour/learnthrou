@@ -43,26 +43,3 @@ export async function teacherForAction() {
   const { data: profile } = await supabase.from("profiles").select("role").eq("id", data.claims.sub).single();
   return profile?.role === "teacher" ? supabase : null;
 }
-
-/**
- * Turns a slides link into one that can be shown inside the page. Accepts the
- * Google Slides "Publish to web" embed link, its plain published link, or the
- * editor link (which works when the deck is shared with anyone who has the link).
- * Returns null for anything that is not an https link.
- */
-export function toEmbedUrl(input: string): string | null {
-  let url: URL;
-  try {
-    url = new URL(input.trim());
-  } catch {
-    return null;
-  }
-  if (url.protocol !== "https:") return null;
-  url.hash = "";
-  if (url.hostname === "docs.google.com" && url.pathname.startsWith("/presentation/")) {
-    const published = url.pathname.startsWith("/presentation/d/e/");
-    url.pathname = url.pathname.replace(/\/(pub|pubhtml|edit|view|preview|present)?\/?$/, "/embed");
-    if (!published) url.search = "";
-  }
-  return url.toString();
-}
