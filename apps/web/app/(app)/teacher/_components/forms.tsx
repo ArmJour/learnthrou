@@ -83,11 +83,12 @@ export function MaterialForm({ sessionId }: { sessionId: string }) {
         type="url"
         inputMode="url"
         required
-        placeholder="https://docs.google.com/presentation/…"
+        placeholder="https://…"
         hint={
           <>
-            In Google Slides: <strong>File, Share, Publish to web, Embed</strong>, then copy the link inside{" "}
-            <code>src=&quot;…&quot;</code>. A normal share link also works if anyone with the link can view.
+            Google Slides: <strong>File, Share, Publish to web</strong>, then copy the link. A normal share link also
+            works if anyone with the link can view. Canva: <strong>Share, More, Embed</strong>, then copy the smart
+            embed link. Genially: <strong>Share</strong>, then copy the link.
           </>
         }
       />

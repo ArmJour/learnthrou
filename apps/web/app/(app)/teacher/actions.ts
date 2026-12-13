@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { fromJakartaInput } from "@/lib/format";
-import { teacherForAction, toEmbedUrl } from "@/lib/teacher";
+import { embedLinkFor } from "@/lib/embed";
+import { teacherForAction } from "@/lib/teacher";
 
 // Every function here re-checks that the caller is the Teacher: a Server
 // Function can be called without the page that shows it. The database policies
@@ -105,9 +106,10 @@ export async function addMaterial(sessionId: string, _prev: FormState, fd: FormD
   if (!supabase) return NOT_TEACHER;
 
   const title = text(fd, "title");
-  const url = toEmbedUrl(text(fd, "url"));
   if (!title) return { error: "Give the slides a title, for example “Lesson slides”." };
-  if (!url) return { error: "Paste the full link, starting with https://." };
+  const link = await embedLinkFor(text(fd, "url"));
+  if ("error" in link) return { error: link.error };
+  const url = link.url;
 
   const { data: last } = await supabase
     .from("materials")
